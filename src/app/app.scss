@@ -1,0 +1,49 @@
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+select,
+button {
+  padding: 0.5rem;
+  font: inherit;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid #ccc;
+}
+
+li span {
+  display: block;
+  color: #555;
+}
+
+a {
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  background: #000091;
+  color: #fff;
+  text-decoration: none;
+}

@@ -1,0 +1,55 @@
+<main>
+  <h1>Contacte ton député</h1>
+
+  <div class="filtres">
+    <label>
+      Région
+      <select #r (change)="region.set(r.value)">
+        <option value="">Choisis ta région</option>
+        @for (region of regions; track region.nom) {
+          <option [value]="region.departements">{{ region.nom }}</option>
+        }
+      </select>
+    </label>
+
+    @if (departements().length > 1) {
+      <label>
+        Département
+        <select #d (change)="departement.set(d.value)">
+          <option value="">Tous</option>
+          @for (departement of departements(); track departement[0]) {
+            <option [value]="departement[0]">{{ departement[1] }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+
+  <p role="status">
+    @if (resultat.isLoading()) {
+      Chargement…
+    } @else if (resultat.error()) {
+      Impossible de charger les députés.
+      <button type="button" (click)="resultat.reload()">Réessayer</button>
+    } @else if (resultat.hasValue()) {
+      {{ deputes().length }} député(s)
+    }
+  </p>
+
+  <ul>
+    @for (depute of deputes(); track depute.id) {
+      <li>
+        <div>
+          <strong>{{ depute.prenom }} {{ depute.nom }}</strong>
+          <span>{{ depute.departementNom }}, circonscription {{ depute.circo }}</span>
+          <span>{{ depute.groupe }}</span>
+        </div>
+        <a
+          [href]="'mailto:' + depute.mail"
+          [attr.aria-label]="'Écrire à ' + depute.prenom + ' ' + depute.nom"
+          >Écrire</a
+        >
+      </li>
+    }
+  </ul>
+</main>
