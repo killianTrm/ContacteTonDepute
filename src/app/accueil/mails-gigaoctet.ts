@@ -66,8 +66,7 @@ Vous remerciant de l’attention portée à ce courrier, je vous prie d’agrée
 [Commune / Code postal]`,
   },
   {
-    objet:
-      'Débat à venir sur les gigaoctets — Préoccupations d’un(e) habitant(e) de [Commune]',
+    objet: 'Débat à venir sur les gigaoctets — Préoccupations d’un(e) habitant(e) de [Commune]',
     corps: `Madame, Monsieur le Député,
 
 Établi(e) à [Commune / Code postal], je souhaite porter à votre connaissance mes réflexions sur la loi portant sur les gigaoctets et sur ses retombées tangibles pour les usagers.
