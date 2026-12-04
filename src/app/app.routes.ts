@@ -1,9 +1,35 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { ActivatedRouteSnapshot, Router, Routes } from '@angular/router';
 import { Accueil } from './accueil/accueil';
+import { Cadre } from './cadre/cadre';
 import { Deputes } from './deputes/deputes';
+import { Contact } from './formulaire/contact';
+import { Formulaire } from './formulaire/formulaire';
+import { Sujet } from './sujet/sujet';
+
+/** Sans formulaire complet, le mail serait vide : retour au formulaire. */
+const formulaireComplet = ({ queryParams }: ActivatedRouteSnapshot) =>
+  inject(Contact).complet() || inject(Router).createUrlTree(['/formulaire'], { queryParams });
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', title: 'Contacte ton député', component: Accueil },
-  { path: 'deputes', title: 'Choisis ta région | Contacte ton député', component: Deputes },
+  {
+    path: '',
+    component: Cadre,
+    children: [
+      { path: 'sujet', title: 'Le sujet | Contacte ton député', component: Sujet },
+      {
+        path: 'formulaire',
+        title: 'Tes informations | Contacte ton député',
+        component: Formulaire,
+      },
+      {
+        path: 'deputes',
+        title: 'Choisis ton député | Contacte ton député',
+        component: Deputes,
+        canActivate: [formulaireComplet],
+      },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];

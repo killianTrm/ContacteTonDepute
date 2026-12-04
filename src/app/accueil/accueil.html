@@ -3,10 +3,16 @@
     <div class="centre">
       <img src="images/marianne.svg" alt="" width="400" height="400" />
       <h1>Contacte ton député</h1>
-      <p>Choisis un sujet</p>
       <p role="status">
-        @if (sujets.lois.error()) {
-          Les autres sujets n’ont pas pu être chargés.
+        @if (sujets.lois.isLoading()) {
+          Chargement des sujets…
+        } @else if (sujets.lois.error()) {
+          Impossible de charger les sujets.
+          <button type="button" (click)="sujets.lois.reload()">Réessayer</button>
+        } @else if (sujets.liste().length) {
+          Choisis un sujet
+        } @else {
+          Aucun texte en discussion pour le moment.
         }
       </p>
     </div>

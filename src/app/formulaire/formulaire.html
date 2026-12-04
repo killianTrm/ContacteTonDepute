@@ -1,0 +1,64 @@
+<p>Tous les champs sont obligatoires. Ils servent à remplir ton mail et ne sont pas enregistrés.</p>
+
+<!-- autocomplete="off" : le navigateur ne doit pas mémoriser ces informations. -->
+<form autocomplete="off" (submit)="suivant($event)">
+  <label>
+    Prénom
+    <input
+      #p
+      required
+      pattern=".*\S.*"
+      [value]="contact.prenom()"
+      (input)="contact.prenom.set(p.value)"
+    />
+  </label>
+  <label>
+    Nom
+    <input
+      #n
+      required
+      pattern=".*\S.*"
+      [value]="contact.nom()"
+      (input)="contact.nom.set(n.value)"
+    />
+  </label>
+  <label>
+    Code postal
+    <input
+      #cp
+      required
+      pattern="[0-9]{5}"
+      title="5 chiffres"
+      inputmode="numeric"
+      maxlength="5"
+      [value]="contact.codePostal()"
+      (input)="contact.codePostal.set(cp.value)"
+    />
+  </label>
+  <label>
+    Commune
+    <select #c required (change)="contact.commune.set(contact.communes()[c.selectedIndex - 1])">
+      <option value="">Choisis ta commune</option>
+      @for (commune of contact.communes(); track commune.nom) {
+        <option [value]="commune.nom" [selected]="commune === contact.commune()">
+          {{ commune.nom }}
+        </option>
+      }
+    </select>
+  </label>
+
+  <p role="status">
+    @if (contact.resultatCommunes.isLoading()) {
+      Recherche de ta commune…
+    } @else if (contact.resultatCommunes.error()) {
+      Impossible de vérifier le code postal.
+      <button type="button" (click)="contact.resultatCommunes.reload()">Réessayer</button>
+    } @else if (contact.commune(); as commune) {
+      Département : {{ commune.departement.nom }}. Région : {{ commune.region.nom }}.
+    } @else if (contact.codePostal().length === 5 && !contact.communes().length) {
+      Ce code postal n’existe pas.
+    }
+  </p>
+
+  <button class="bouton">Suivant</button>
+</form>

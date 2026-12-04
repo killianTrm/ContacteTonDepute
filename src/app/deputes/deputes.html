@@ -1,137 +1,34 @@
-<app-reseau />
-
-<main>
-  <header>
-    <img src="images/marianne.svg" alt="" width="400" height="400" />
-    <h1>Contacte ton député</h1>
-  </header>
-
-  @if (fiche(); as fiche) {
-    <h2>{{ fiche.nom }}</h2>
-    <p>{{ fiche.detail }}</p>
-    @if (fiche.amendement) {
-      <p><a [href]="fiche.amendement">Lire l’amendement officiel</a></p>
-    }
-    <dl>
-      @if (fiche.loi; as loi) {
-        <dt>Étape actuelle (au {{ loi.mis_a_jour | date: 'dd/MM/yyyy' }})</dt>
-        <dd>
-          {{ loi.ou_en_est_le_texte }}
-          <a [href]="loi.page">Source : Hémicycle (résumé non officiel)</a>
-        </dd>
-      } @else {
-        <dt>Étape actuelle</dt>
-        <dd>{{ lois.isLoading() ? 'Chargement…' : 'Indisponible pour le moment.' }}</dd>
-      }
-    </dl>
-    <!-- autocomplete="off" : le navigateur ne doit pas mémoriser ces informations. -->
-    <div class="filtres">
-      <label>
-        Prénom
-        <input #p autocomplete="off" (input)="prenom.set(p.value.trim())" />
-      </label>
-      <label>
-        Nom
-        <input #n autocomplete="off" (input)="nom.set(n.value.trim())" />
-      </label>
-      <label>
-        Code postal
-        <input
-          #cp
-          autocomplete="off"
-          inputmode="numeric"
-          maxlength="5"
-          (input)="codePostal.set(cp.value)"
-        />
-      </label>
-      <label>
-        Commune
-        <select #c [disabled]="!communes.hasValue()" (change)="commune.set(c.value)">
-          <option value="">Choisis ta commune</option>
-          @if (communes.hasValue()) {
-            @for (ville of communes.value(); track ville.nom) {
-              <option [value]="ville.nom" [selected]="ville.nom === commune()">
-                {{ ville.nom }}
-              </option>
-            }
-          }
-        </select>
-      </label>
-    </div>
-    <p role="status">
-      @if (communes.error()) {
-        Impossible de vérifier le code postal, réessaie plus tard.
-      } @else if (communes.hasValue() && !communes.value().length) {
-        Ce code postal n’existe pas.
-      } @else if (complet()) {
-        Ton mail sera prérempli quand tu cliqueras sur « Écrire ».
-      } @else {
-        Remplis ces champs pour obtenir un mail prérempli. Ils ne sont pas enregistrés.
-      }
-    </p>
-  } @else if (sujet()) {
-    <p role="status">
-      @if (lois.isLoading()) {
-        Chargement du sujet…
-      } @else if (lois.error()) {
-        Impossible de charger ce sujet, réessaie plus tard.
-      } @else {
-        Ce sujet n’est plus en discussion.
-      }
-    </p>
+<p role="status">
+  @if (contact.resultatDeputes.isLoading()) {
+    Chargement des députés…
+  } @else if (contact.resultatDeputes.error()) {
+    Impossible de charger les députés.
+    <button type="button" (click)="contact.resultatDeputes.reload()">Réessayer</button>
+  } @else {
+    {{ contact.deputes().length }} député(s). Choisis ton avis : ton mail s’ouvre, déjà rempli.
   }
+</p>
 
-  <div class="filtres">
-    <label>
-      Région
-      <select #r (change)="region.set(r.value)">
-        <option value="">Choisis ta région</option>
-        @for (region of regions; track region.nom) {
-          <option [value]="region.departements">{{ region.nom }}</option>
-        }
-      </select>
-    </label>
-
-    @if (departements().length > 1) {
-      <label>
-        Département
-        <select #d (change)="departement.set(d.value)">
-          <option value="">Tous</option>
-          @for (departement of departements(); track departement[0]) {
-            <option [value]="departement[0]">{{ departement[1] }}</option>
-          }
-        </select>
-      </label>
-    }
-  </div>
-
-  <p role="status">
-    @if (resultat.isLoading()) {
-      Chargement…
-    } @else if (resultat.error()) {
-      Impossible de charger les députés.
-      <button type="button" (click)="resultat.reload()">Réessayer</button>
-    } @else if (resultat.hasValue()) {
-      {{ deputes().length }} député(s)
-    }
-  </p>
-
-  <ul>
-    @for (depute of deputes(); track depute.id) {
-      <li>
-        <div>
-          <strong>{{ depute.prenom }} {{ depute.nom }}</strong>
-          <span>{{ depute.departementNom }}, circonscription {{ depute.circo }}</span>
-          <span>{{ depute.groupe }}</span>
-        </div>
-        <a
-          #lien
-          [href]="'mailto:' + depute.mail"
-          (click)="lien.href = lienMail(depute)"
-          [attr.aria-label]="'Écrire à ' + depute.prenom + ' ' + depute.nom"
-          >Écrire</a
-        >
-      </li>
-    }
-  </ul>
-</main>
+<ul>
+  @for (depute of contact.deputes(); track depute.id) {
+    <li>
+      <div>
+        <strong>{{ depute.prenom }} {{ depute.nom }}</strong>
+        <span>{{ depute.departementNom }}, circonscription {{ depute.circo }}</span>
+        <span>{{ depute.groupe }}</span>
+      </div>
+      <a
+        class="bouton"
+        [href]="lienMail(depute.mail, true, sujet(), contact)"
+        [attr.aria-label]="'Soutenir : écrire à ' + depute.prenom + ' ' + depute.nom"
+        >Soutenir</a
+      >
+      <a
+        class="bouton contester"
+        [href]="lienMail(depute.mail, false, sujet(), contact)"
+        [attr.aria-label]="'Contester : écrire à ' + depute.prenom + ' ' + depute.nom"
+        >Contester</a
+      >
+    </li>
+  }
+</ul>

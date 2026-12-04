@@ -1,0 +1,24 @@
+<app-reseau />
+
+<main>
+  <header>
+    <img src="images/marianne.svg" alt="" width="400" height="400" />
+    <h1>Contacte ton député</h1>
+  </header>
+
+  @if (fiche(); as fiche) {
+    <h2>{{ fiche.titre }}</h2>
+    <router-outlet />
+  } @else {
+    <p role="status">
+      @if (sujets.lois.isLoading()) {
+        Chargement du sujet…
+      } @else if (sujets.lois.error()) {
+        Impossible de charger ce sujet.
+        <button type="button" (click)="sujets.lois.reload()">Réessayer</button>
+      } @else {
+        Ce sujet n’est plus en discussion. <a routerLink="/">Choisir un autre sujet</a>
+      }
+    </p>
+  }
+</main>

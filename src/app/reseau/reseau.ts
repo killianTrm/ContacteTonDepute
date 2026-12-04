@@ -1,14 +1,4 @@
-import {
-  afterNextRender,
-  afterRenderEffect,
-  Component,
-  DestroyRef,
-  ElementRef,
-  inject,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   forceCollide,
@@ -18,18 +8,14 @@ import {
   forceY,
   type SimulationNodeDatum,
 } from 'd3-force';
-
-interface Sujet {
-  nom: string;
-  description: string;
-}
+import type { Loi } from '../accueil/sujets';
 
 interface Neurone extends SimulationNodeDatum {
   cibleX: number;
   cibleY: number;
   rayon: number;
   phase: number;
-  sujet?: Sujet;
+  sujet?: Loi;
 }
 
 interface Synapse {
@@ -47,7 +33,7 @@ interface Synapse {
 })
 export class Reseau {
   /** Sans sujet, le réseau sert de fond fixe. */
-  readonly sujets = input<Sujet[]>([]);
+  readonly sujets = input<Loi[]>([]);
 
   protected readonly points = signal<Neurone[]>([]);
   protected readonly fige = signal(matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -60,18 +46,13 @@ export class Reseau {
   private image = 0;
 
   constructor() {
-    // Relancé quand les sujets arrivent de l'API.
+    // Relancés quand les sujets arrivent de l'API.
     afterRenderEffect(() => this.construire());
-    afterNextRender(() => {
-      if (this.sujets().length && !this.fige()) this.animer();
+    afterRenderEffect((onCleanup) => {
+      if (!this.sujets().length || this.fige()) return;
+      this.animer();
+      onCleanup(() => cancelAnimationFrame(this.image));
     });
-    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.image));
-  }
-
-  protected basculer(): void {
-    this.fige.update((fige) => !fige);
-    if (this.fige()) cancelAnimationFrame(this.image);
-    else this.animer();
   }
 
   protected activer(point?: Neurone): void {

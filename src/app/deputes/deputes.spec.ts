@@ -1,8 +1,11 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../app.routes';
+import { Cadre } from '../cadre/cadre';
 import { Reseau } from '../reseau/reseau';
-import { Deputes } from './deputes';
 
 const depute = (id: string, departementCode: string, circo: number) => ({
   id,
@@ -15,75 +18,66 @@ const depute = (id: string, departementCode: string, circo: number) => ({
   mail: `${id}@assemblee-nationale.fr`,
 });
 
-const repondreSujets = () =>
-  TestBed.inject(HttpTestingController)
-    .expectOne((req) => req.url.includes('ou_en_est_le_texte'))
-    .flush({ data: [{ titre: 'Corse', resume: '', ou_en_est_le_texte: 'Au Sénat.' }] });
-
 describe('Deputes', () => {
-  it('liste les députés de la région, triés, puis filtre par département', async () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClientTesting()] });
+  it('exige le formulaire, puis propose un mail pour et un mail contre', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes, withComponentInputBinding()), provideHttpClientTesting()],
+    });
     // Le fond dessiné sur canvas n'existe pas sous jsdom.
-    TestBed.overrideComponent(Deputes, {
+    TestBed.overrideComponent(Cadre, {
       remove: { imports: [Reseau] },
       add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
     });
-    const fixture = TestBed.createComponent(Deputes);
-    const page = fixture.nativeElement as HTMLElement;
-    const choisir = (index: number, value: string) => {
-      const select = page.querySelectorAll('select')[index];
-      select.value = value;
-      select.dispatchEvent(new Event('change'));
-      fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router);
+    const harness = await RouterTestingHarness.create('/deputes?sujet=Corse');
+    const repondre = async (url: string, reponse: object) => {
+      harness.detectChanges();
+      http.expectOne((req) => req.url.includes(url)).flush(reponse);
+      await harness.fixture.whenStable();
     };
-    const liens = () => [...page.querySelectorAll('li a')].map((a) => a.getAttribute('href'));
+    const page = harness.fixture.nativeElement as HTMLElement;
 
-    fixture.detectChanges();
-    repondreSujets();
-    choisir(0, '2a,2b');
-    TestBed.inject(HttpTestingController)
-      .expectOne((req) => req.url.includes('departementCode__in=2a,2b&'))
-      .flush({ data: [depute('c', '2b', 1), depute('b', '2a', 2), depute('a', '2a', 1)] });
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(liens()).toEqual(['a', 'b', 'c'].map((id) => `mailto:${id}@assemblee-nationale.fr`));
-
-    choisir(1, '2b');
-    expect(liens()).toEqual(['mailto:c@assemblee-nationale.fr']);
-  });
-
-  it('préremplit le mail une fois le code postal vérifié', async () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClientTesting()] });
-    TestBed.overrideComponent(Deputes, {
-      remove: { imports: [Reseau] },
-      add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+    expect(router.url).toBe('/formulaire?sujet=Corse');
+    await repondre('ou_en_est_le_texte', {
+      data: [{ titre: 'Corse', resume: '', ou_en_est_le_texte: 'Au Sénat.' }],
     });
-    const fixture = TestBed.createComponent(Deputes);
-    fixture.componentRef.setInput('sujet', 'Taxe gigaOctet');
-    fixture.detectChanges();
-    repondreSujets();
-    const lien = () => fixture.componentInstance['lienMail'](depute('a', '33', 1));
-    const champs = (fixture.nativeElement as HTMLElement).querySelectorAll('input');
-    ['Zoé', 'L’Hôte & $& fils', '33000'].forEach((valeur, i) => {
-      champs[i].value = valeur;
-      champs[i].dispatchEvent(new Event('input'));
+    const formulaire = page.querySelector('form')!;
+    expect(formulaire.checkValidity()).toBe(false);
+
+    ['Zoé', 'L’Hôte & fils', '20000'].forEach((valeur, i) => {
+      const champ = page.querySelectorAll('input')[i];
+      champ.value = valeur;
+      champ.dispatchEvent(new Event('input'));
     });
-    fixture.detectChanges();
-    expect(lien()).toBe('mailto:a@assemblee-nationale.fr');
+    const commune = (nom: string) => ({
+      nom,
+      codesPostaux: ['20000'],
+      departement: { code: '2A', nom: 'Corse-du-Sud' },
+      region: { nom: 'Corse' },
+    });
+    await repondre('codePostal=20000', [commune('Ajaccio'), commune('Alata')]);
+    expect(formulaire.checkValidity()).toBe(false);
+    const choix = page.querySelector('select')!;
+    choix.value = 'Ajaccio';
+    choix.dispatchEvent(new Event('change'));
+    // Comme la copie JSON, la réponse contient aussi un autre département.
+    await repondre('departementCode__exact=2a', {
+      data: [depute('c', '2b', 1), depute('b', '2a', 2), depute('a', '2a', 1)],
+    });
+    expect(formulaire.checkValidity()).toBe(true);
+    expect(formulaire.textContent).toContain('Département : Corse-du-Sud. Région : Corse.');
 
-    TestBed.inject(HttpTestingController)
-      .expectOne((req) => req.url.includes('codePostal=33000'))
-      .flush([{ nom: 'Bordeaux' }]);
-    await fixture.whenStable();
-    const url = new URL(lien());
-    expect(url.searchParams.get('subject')).toContain('Taxe gigaOctet');
-    expect(url.searchParams.get('body')).toMatch(/Zoé L’Hôte & \$& fils\r\nBordeaux \(33000\)$/);
-    expect(url.searchParams.get('body')).not.toContain('[');
+    formulaire.dispatchEvent(new Event('submit', { cancelable: true }));
+    await harness.fixture.whenStable();
+    expect(router.url).toBe('/deputes?sujet=Corse');
 
-    fixture.componentRef.setInput('sujet', 'Corse');
-    const generique = new URL(lien());
-    expect(generique.searchParams.get('subject')).toContain('Corse');
-    expect(generique.searchParams.get('body')).toContain('« Corse »');
-    expect(generique.searchParams.get('body')).not.toContain('[');
+    const liens = [...page.querySelectorAll<HTMLAnchorElement>('li a')].map((a) => new URL(a.href));
+    expect(liens.map((lien) => lien.pathname[0])).toEqual(['a', 'a', 'b', 'b']);
+    expect(liens[0].searchParams.get('subject')).toBe('Soutien au texte « Corse »');
+    expect(liens[1].searchParams.get('subject')).toBe('Opposition au texte « Corse »');
+    expect(liens[0].searchParams.get('body')).toContain('voter en sa faveur');
+    expect(liens[1].searchParams.get('body')).toContain('voter contre');
+    expect(liens[0].searchParams.get('body')).toMatch(/Zoé L’Hôte & fils\r\nAjaccio \(20000\)$/);
   });
 });

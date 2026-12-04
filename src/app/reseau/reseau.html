@@ -2,24 +2,24 @@
 
 <ng-content />
 
-@for (point of points(); track point.sujet?.nom) {
+@for (point of points(); track point.sujet?.titre) {
   <a
-    routerLink="/deputes"
-    [queryParams]="{ sujet: point.sujet?.nom }"
+    routerLink="/sujet"
+    [queryParams]="{ sujet: point.sujet?.titre }"
     [style.translate]="point.x + 'px ' + point.y + 'px'"
     (mouseenter)="activer(point)"
     (mouseleave)="activer()"
     (focus)="activer(point)"
     (blur)="activer()"
-    >{{ point.sujet?.nom
+    >{{ point.sujet?.titre
     }}<span [class.milieu]="!point.x" [class.droite]="point.x! > 0">{{
-      point.sujet?.description
+      point.sujet?.resume
     }}</span></a
   >
 }
 
 @if (points().length) {
-  <button type="button" (click)="basculer()">
+  <button type="button" (click)="fige.set(!fige())">
     {{ fige() ? 'Animer le réseau' : 'Figer le réseau' }}
   </button>
 }

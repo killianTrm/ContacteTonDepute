@@ -2,10 +2,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Accueil } from './accueil';
-import type { Loi } from './sujets';
+import { Sujets, type Loi } from './sujets';
 
 const loi = (titre: string, ou_en_est_le_texte: string): Loi => ({
-  cle: titre,
   titre,
   resume: 'Résumé',
   ou_en_est_le_texte,
@@ -14,7 +13,7 @@ const loi = (titre: string, ou_en_est_le_texte: string): Loi => ({
 });
 
 describe('Accueil', () => {
-  it('relie chaque texte en discussion à la sélection de la région', async () => {
+  it('relie chaque texte en discussion à sa fiche', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     // jsdom ne sait pas dessiner : chaque méthode du contexte devient sans effet.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
@@ -34,10 +33,20 @@ describe('Accueil', () => {
     await fixture.whenStable();
 
     const liens = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')];
-    expect(liens.map((a) => a.firstChild?.textContent?.trim())).toEqual([
-      'Taxe gigaOctet',
-      'Corse',
-    ]);
-    expect(liens[0].getAttribute('href')).toBe('/deputes?sujet=Taxe%20gigaOctet');
+    expect(liens.map((a) => a.firstChild?.textContent?.trim())).toEqual(['Corse']);
+    expect(liens[0].getAttribute('href')).toBe('/sujet?sujet=Corse');
+  });
+
+  it('utilise la copie JSON quand l’API ne répond pas', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClientTesting()] });
+    const sujets = TestBed.inject(Sujets);
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.tick();
+    http.expectOne((req) => req.url.includes('tabular-api')).error(new ProgressEvent('error'));
+    await vi.waitFor(() => {
+      TestBed.tick();
+      http.expectOne('lois.json').flush({ data: [loi('Corse', 'Transmis au Sénat.')] });
+    });
+    await vi.waitFor(() => expect(sujets.trouver('Corse')).toBeDefined());
   });
 });

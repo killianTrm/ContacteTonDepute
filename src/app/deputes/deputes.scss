@@ -1,61 +1,3 @@
-app-reseau {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: 100lvh;
-}
-
-main {
-  box-sizing: border-box;
-  width: min(100% - 2rem, 46rem);
-  margin: 2rem auto;
-  padding: 1.5rem;
-  border: 1px solid #000091;
-  border-radius: 1rem;
-  background: #fff;
-}
-
-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-
-  img {
-    box-sizing: border-box;
-    flex-shrink: 0;
-    width: 5rem;
-    height: 5rem;
-    padding: 0.75rem;
-    border: 2px solid #000091;
-    border-radius: 50%;
-    object-fit: contain;
-  }
-
-  h1 {
-    margin: 0;
-    align-self: center;
-  }
-}
-
-.filtres {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-label {
-  display: grid;
-  gap: 0.25rem;
-}
-
-input,
-select,
-button {
-  padding: 0.5rem;
-  font: inherit;
-}
-
 ul {
   padding: 0;
   list-style: none;
@@ -63,31 +5,22 @@ ul {
 
 li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
   padding: 0.75rem 0;
   border-top: 1px solid #ccc;
+
+  div {
+    flex: 1 1 14rem;
+  }
+
+  span {
+    display: block;
+    color: #555;
+  }
 }
 
-li span {
-  display: block;
-  color: #555;
-}
-
-dt {
-  margin-top: 0.75rem;
-  font-weight: 600;
-}
-
-dd {
-  margin: 0.25rem 0 0;
-}
-
-li a {
-  padding: 0.5rem 1rem;
-  border-radius: 0.25rem;
-  background: #000091;
-  color: #fff;
-  text-decoration: none;
+.contester {
+  background: #c9191e;
 }

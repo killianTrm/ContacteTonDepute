@@ -1,0 +1,39 @@
+app-reseau {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100lvh;
+}
+
+main {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 46rem);
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #000091;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  img {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: 5rem;
+    height: 5rem;
+    padding: 0.75rem;
+    border: 2px solid #000091;
+    border-radius: 50%;
+    object-fit: contain;
+  }
+
+  h1 {
+    margin: 0;
+    align-self: center;
+  }
+}
