@@ -6,6 +6,8 @@ Données : [Députés actifs de l'Assemblée nationale](https://www.data.gouv.fr
 
 Si une API ne répond pas, le site lit les copies de `public/` (`lois.json`, `deputes.json`, `communes.json`). Elles sont mises à jour par `npm start` et `npm run build`, ou avec `node enregistrer.mjs`.
 
+La page « Tous les sujets » lit `public/textes.json` : les textes sur lesquels un député peut encore agir, d'après les [dossiers législatifs et l'agenda de l'Assemblée](https://data.assemblee-nationale.fr). Ce fichier est refait en même temps que les copies (la règle est dans `src/app/tous/selection.ts`).
+
 ```bash
 npm install
 npm start   # http://localhost:4200

@@ -13,13 +13,17 @@ import { Reseau } from '../reseau/reseau';
 export class Cadre {
   /** Paramètre « sujet » de l'URL. */
   readonly sujet = input<string>();
+  /** Titre fixé par la route, pour une page sans sujet. */
+  readonly titre = input<string>();
   protected readonly sujets = inject(Sujets);
   private readonly navigation = inject(Router).lastSuccessfulNavigation;
   /** Étape précédente. */
   protected readonly retour = computed(() => {
     const url = `${this.navigation()?.finalUrl}`;
     if (url.startsWith('/deputes')) return '/formulaire';
-    return url.startsWith('/formulaire') ? '/sujet' : '/';
+    if (url.startsWith('/formulaire')) return '/sujet';
+    const fiche = this.fiche();
+    return fiche && !this.sujets.accueil().includes(fiche) ? '/sujets' : '/';
   });
   protected readonly fiche = computed(() => this.sujets.trouver(this.sujet()));
 }

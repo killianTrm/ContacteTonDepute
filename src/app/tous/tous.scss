@@ -1,0 +1,31 @@
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+input {
+  padding: 0.5rem;
+  font: inherit;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li,
+details {
+  padding: 0.75rem 0;
+  border-top: 1px solid #ccc;
+}
+
+a,
+summary {
+  color: #000091;
+  font-weight: 600;
+}
+
+span {
+  display: block;
+  color: #555;
+}

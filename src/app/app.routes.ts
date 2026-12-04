@@ -6,6 +6,7 @@ import { Deputes } from './deputes/deputes';
 import { Contact } from './formulaire/contact';
 import { Formulaire } from './formulaire/formulaire';
 import { Sujet } from './sujet/sujet';
+import { Tous } from './tous/tous';
 
 /** Sans formulaire complet, le mail serait vide : retour au formulaire. */
 const formulaireComplet = ({ queryParams }: ActivatedRouteSnapshot) =>
@@ -30,6 +31,13 @@ export const routes: Routes = [
         canActivate: [formulaireComplet],
       },
     ],
+  },
+  {
+    path: 'sujets',
+    title: 'Tous les sujets | Contacte ton député',
+    component: Cadre,
+    data: { titre: 'Tous les sujets' },
+    children: [{ path: '', component: Tous }],
   },
   { path: '**', redirectTo: '' },
 ];

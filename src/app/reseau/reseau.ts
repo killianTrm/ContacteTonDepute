@@ -8,7 +8,7 @@ import {
   forceY,
   type SimulationNodeDatum,
 } from 'd3-force';
-import type { Loi } from '../accueil/sujets';
+import { court, type Loi } from '../accueil/sujets';
 
 interface Neurone extends SimulationNodeDatum {
   cibleX: number;
@@ -16,6 +16,8 @@ interface Neurone extends SimulationNodeDatum {
   rayon: number;
   phase: number;
   sujet?: Loi;
+  large?: number;
+  police?: number;
 }
 
 interface Synapse {
@@ -35,6 +37,7 @@ export class Reseau {
   /** Sans sujet, le réseau sert de fond fixe. */
   readonly sujets = input<Loi[]>([]);
 
+  protected readonly court = court;
   protected readonly points = signal<Neurone[]>([]);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -91,8 +94,11 @@ export class Reseau {
       phase: 0,
     };
     const points = this.sujets().map((sujet, i): Neurone => {
-      const { x, y } = placer(i, this.sujets().length, largeur, hauteur, centre.rayon);
-      return { sujet, cibleX: x, cibleY: y, fx: x, fy: y, rayon: 50, phase: 0 };
+      const { x, y, large, haut } = placer(i, this.sujets().length, largeur, hauteur, centre.rayon);
+      // Le titre est affiché en entier : sa police diminue s'il est trop long pour la place disponible.
+      const surface = (large - 32) * (haut - 24);
+      const police = Math.min(16, Math.sqrt(surface / (0.8 * court(sujet.titre).length)));
+      return { sujet, large, police, cibleX: x, cibleY: y, fx: x, fy: y, rayon: 50, phase: 0 };
     });
     const libres = Array.from(
       { length: Math.min(160, Math.max(50, (largeur * hauteur) / 2000)) },
@@ -207,13 +213,22 @@ function plusProches(neurone: Neurone, autres: Neurone[]): Neurone[] {
 function placer(i: number, total: number, largeur: number, hauteur: number, rayon: number) {
   const cote = i % 2 ? -1 : 1;
   const rang = Math.floor(i / 2);
-  if (largeur < hauteur) {
-    return { x: cote * rang * 12, y: -cote * (rayon + 14 + rang * 56) };
-  }
   const rangs = Math.ceil(total / 2);
+  if (largeur < hauteur) {
+    const pas = (hauteur - rayon - 8) / rangs;
+    return {
+      x: 0,
+      y: -cote * (rayon + pas * (rang + 0.5)),
+      large: Math.min(largeur * 2 - 16, 400),
+      haut: pas - 8,
+    };
+  }
   const t = rangs > 1 ? (rang / (rangs - 1)) * 2 - 1 : 0;
+  const y = t * Math.min(hauteur - 100, 230);
   return {
     x: cote * Math.min(rayon + 130 + (1 - Math.abs(t)) * 60, largeur - 100),
-    y: t * Math.min(hauteur - 100, 230),
+    y,
+    large: largeur > 528 ? 240 : 160,
+    haut: 2 * Math.min(hauteur - Math.abs(y), Math.abs(y) || hauteur) - 16,
   };
 }

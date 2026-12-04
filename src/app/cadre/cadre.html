@@ -9,23 +9,24 @@
     <a
       class="bouton retour"
       [routerLink]="retour()"
-      [queryParamsHandling]="retour() === '/' ? null : 'preserve'"
+      [queryParamsHandling]="['/', '/sujets'].includes(retour()) ? null : 'preserve'"
       >Retour</a
     >
   </header>
 
-  @if (fiche(); as fiche) {
-    <h2>{{ fiche.titre }}</h2>
+  @if (titre() ?? fiche()?.titre; as titre) {
+    <h2>{{ titre }}</h2>
     <router-outlet />
   } @else {
     <p role="status">
-      @if (sujets.lois.isLoading()) {
+      @if (sujets.chargement()) {
         Chargement du sujet…
-      } @else if (sujets.lois.error()) {
+      } @else if (sujets.textes.error()) {
         Impossible de charger ce sujet.
-        <button type="button" (click)="sujets.lois.reload()">Réessayer</button>
+        <button type="button" (click)="sujets.textes.reload()">Réessayer</button>
       } @else {
-        Ce sujet n’est plus en discussion. <a routerLink="/">Choisir un autre sujet</a>
+        Ton député ne peut pas agir sur ce sujet en ce moment.
+        <a routerLink="/sujets">Choisir un autre sujet</a>
       }
     </p>
   }

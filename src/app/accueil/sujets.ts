@@ -10,23 +10,67 @@ export interface Loi {
   page: string;
 }
 
+/** Texte à l'ordre du jour de l'Assemblée. Dates au format AAAA-MM-JJ. */
+interface Texte extends Loi {
+  prochain: string;
+  fin: string;
+}
+
 // shortcut: l'API n'a pas de champ « statut », on le lit dans le texte ; à remplacer s'il apparaît.
-const termine = /Journal officiel|Loi n°|promulguée|définitive/;
+const termine = /(?<!décret[^.]*)Journal officiel|Loi n°|promulguée|définitive/;
+
+/** « Proposition de loi visant à faciliter… » devient « Faciliter… ». */
+export function court(titre = ''): string {
+  const reste = titre.replace(/^(Projet|Proposition) de loi (visant|relati(f|ve)) à /, '');
+  return reste.charAt(0).toUpperCase() + reste.slice(1);
+}
 
 @Injectable({ providedIn: 'root' })
 export class Sujets {
-  readonly lois = apiOuCopie<Loi>(() => apiLois, 'lois.json');
+  /** Résumés d'Hémicycle, avec l'adresse des dossiers officiels dans « sources ». */
+  private readonly lois = apiOuCopie<Loi & { sources: string }>(() => apiLois, 'lois.json');
+  /** Textes de l'Assemblée choisis par enregistrer.mjs : il n'y a que le fichier, pas d'API. */
+  readonly textes = apiOuCopie<Texte>(() => 'textes.json', 'textes.json');
+  readonly chargement = computed(() => this.lois.isLoading() || this.textes.isLoading());
 
-  /** Textes encore en discussion. */
-  readonly liste = computed(() =>
+  private readonly aujourdhui = new Date().toISOString().slice(0, 10);
+  private readonly enCours = computed(() =>
     this.lois
       .value()
       .filter((loi) => !termine.test(loi.ou_en_est_le_texte))
-      .slice(0, 4) // au-delà, les titres longs se chevauchent sur mobile
       .map((loi) => ({ ...loi, titre: loi.titre.replace(/ \(.*\)/, '') })),
   );
 
-  trouver(titre?: string): Loi | undefined {
-    return this.liste().find((loi) => loi.titre === titre);
+  /** Textes sur lesquels un député peut agir, avec le titre et le résumé d'Hémicycle s'ils existent. */
+  readonly ouverts = computed(() =>
+    this.chargement()
+      ? []
+      : this.textes
+          .value()
+          .filter((texte) => texte.fin >= this.aujourdhui)
+          .map((texte): Texte => {
+            const loi = this.enCours().find(({ sources }) => sources.includes(texte.page));
+            return loi ? { ...texte, titre: loi.titre, resume: loi.resume, page: loi.page } : texte;
+          }),
+  );
+
+  /** Les textes débattus le plus prochainement. */
+  readonly accueil = computed(
+    () =>
+      this.ouverts()
+        .filter((texte) => texte.prochain >= this.aujourdhui)
+        .sort((a, b) => a.prochain.localeCompare(b.prochain))
+        .slice(0, 4), // au-delà, les titres longs se chevauchent sur mobile
+  );
+
+  /** Textes en cours, mais pas à l'ordre du jour de l'Assemblée. */
+  readonly attente = computed(() =>
+    this.chargement()
+      ? []
+      : this.enCours().filter((loi) => !this.ouverts().some(({ titre }) => titre === loi.titre)),
+  );
+
+  trouver(titre?: string): Texte | undefined {
+    return this.ouverts().find((texte) => texte.titre === titre);
   }
 }

@@ -1,10 +1,16 @@
 @if (fiche(); as fiche) {
-  <p>{{ fiche.resume }}</p>
+  @if (fiche.resume) {
+    <p>{{ fiche.resume }}</p>
+  }
   <dl>
     <dt>Étape actuelle (au {{ fiche.mis_a_jour | date: 'dd/MM/yyyy' }})</dt>
     <dd>
       {{ fiche.ou_en_est_le_texte }}
-      <a [href]="fiche.page">Source : Hémicycle (résumé non officiel)</a>
+      <a [href]="fiche.page">{{
+        fiche.resume
+          ? 'Source : Hémicycle (résumé non officiel)'
+          : 'Dossier officiel de l’Assemblée nationale'
+      }}</a>
     </dd>
   </dl>
   <a class="bouton" routerLink="/formulaire" queryParamsHandling="preserve">Contacter un député</a>

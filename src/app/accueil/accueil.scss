@@ -14,10 +14,30 @@
 
   h1 {
     margin: 0.5rem 0 0;
-    font-size: clamp(1.25rem, 5vw, 2rem);
+    font-size: clamp(1rem, 5vw, 2rem);
   }
 
   p {
     margin: 0.25rem 0 0;
+  }
+
+  /* Le texte reste sur la partie blanche, pour être lisible. */
+  .tricolore {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.5rem 2.5rem;
+    border-radius: 2rem;
+    background: linear-gradient(90deg, #000091, #fff 2.5rem calc(100% - 2.5rem), #c9191e);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+    color: #000091;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      outline: 3px solid #000091;
+      outline-offset: 3px;
+    }
   }
 }

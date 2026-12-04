@@ -40,12 +40,11 @@ describe('Deputes', () => {
     const page = harness.fixture.nativeElement as HTMLElement;
 
     expect(router.url).toBe('/formulaire?sujet=Corse');
+    http.expectOne('textes.json').flush({ data: [{ titre: 'Corse', fin: '9999-12-31' }] });
     http
       .expectOne('circonscriptions.json')
       .flush({ '2A004': [1, 2], '2A006': [1], '75001': [1], '75006': [2, 11] });
-    await repondre('ou_en_est_le_texte', {
-      data: [{ titre: 'Corse', resume: '', ou_en_est_le_texte: 'Au Sénat.' }],
-    });
+    await repondre('ou_en_est_le_texte', { data: [] });
     const formulaire = page.querySelector('form')!;
     expect(formulaire.checkValidity()).toBe(false);
 

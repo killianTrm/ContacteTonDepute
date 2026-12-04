@@ -1,20 +1,21 @@
 <main>
-  <app-reseau [sujets]="sujets.liste()">
+  <app-reseau [sujets]="sujets.accueil()">
     <div class="centre">
       <img src="images/marianne.svg" alt="" width="400" height="400" />
       <h1>Contacte ton député</h1>
       <p role="status">
-        @if (sujets.lois.isLoading()) {
+        @if (sujets.chargement()) {
           Chargement des sujets…
-        } @else if (sujets.lois.error()) {
+        } @else if (sujets.textes.error()) {
           Impossible de charger les sujets.
-          <button type="button" (click)="sujets.lois.reload()">Réessayer</button>
-        } @else if (sujets.liste().length) {
+          <button type="button" (click)="sujets.textes.reload()">Réessayer</button>
+        } @else if (sujets.accueil().length) {
           Choisis un sujet
         } @else {
-          Aucun texte en discussion pour le moment.
+          Aucun débat prévu à l’Assemblée pour le moment.
         }
       </p>
+      <a class="tricolore" routerLink="/sujets">Tous les sujets</a>
     </div>
   </app-reseau>
 </main>

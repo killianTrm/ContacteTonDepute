@@ -1,0 +1,36 @@
+<label>
+  Rechercher un sujet
+  <input #r type="search" (input)="recherche.set(r.value)" />
+</label>
+
+<p role="status">
+  @if (sujets.chargement()) {
+    Chargement des sujets…
+  } @else if (sujets.textes.error()) {
+    Impossible de charger les sujets.
+    <button type="button" (click)="sujets.textes.reload()">Réessayer</button>
+  } @else {
+    {{ resultats().length }} sujet(s) sur lesquels ton député peut encore agir.
+  }
+</p>
+
+<ul>
+  @for (texte of resultats(); track texte.titre) {
+    <li>
+      <a routerLink="/sujet" [queryParams]="{ sujet: texte.titre }">{{ court(texte.titre) }}</a>
+      <span>{{ texte.ou_en_est_le_texte }}</span>
+    </li>
+  }
+</ul>
+
+@if (sujets.attente().length) {
+  <h3>En attente</h3>
+  <p>Ces textes ne sont pas à l’ordre du jour de l’Assemblée : ton député ne peut pas agir.</p>
+  @for (loi of sujets.attente(); track loi.titre) {
+    <details>
+      <summary>{{ loi.titre }}</summary>
+      <p>{{ loi.ou_en_est_le_texte }}</p>
+      <a [href]="loi.page">Source : Hémicycle (résumé non officiel)</a>
+    </details>
+  }
+}
