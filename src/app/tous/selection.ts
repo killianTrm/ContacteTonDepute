@@ -3,10 +3,13 @@
 
 type Liste<T> = T | T[] | null | undefined;
 
-interface Acte {
+export interface Acte {
   codeActe: string;
   dateActe?: string | null;
   libelleActe?: { libelleCourt: string };
+  organeRef?: string | null;
+  texteAssocie?: string | null;
+  rapporteurs?: { rapporteur: Liste<{ acteurRef: string }> } | null;
   statutConclusion?: { libelle?: string } | null;
   actesLegislatifs?: { acteLegislatif: Liste<Acte> } | null;
 }
@@ -16,6 +19,7 @@ export interface Dossier {
   legislature: string;
   titreDossier: { titre: string; titreChemin?: string | null };
   procedureParlementaire: { libelle: string };
+  initiateur?: { acteurs?: { acteur: Liste<{ acteurRef: string }> } | null } | null;
   actesLegislatifs?: { acteLegislatif: Liste<Acte> } | null;
 }
 
@@ -45,8 +49,25 @@ const fini = /^PROM|^CC-CONCLUSION|-RTRINI$/;
 /** Vote sur l'ensemble à l'Assemblée, ou 49.3. */
 const voteFinal = /^(AN.*|CMP)-(DEBATS(-AN)?-DEC|DGVT)$/;
 
-/** `aujourdhui` et les dates rendues sont au format AAAA-MM-JJ. */
-export function textesOuverts(dossiers: Dossier[], reunions: Reunion[], aujourdhui: string) {
+/** Page du texte sur le site de l'Assemblée, d'après son identifiant (PIONANR5L17B3514). */
+function pageTexte(uid = ''): string {
+  const [, type, legislature, numero] = /^(PION|PRJL)ANR5L(\d+)B(\d+)$/.exec(uid) ?? [];
+  if (!numero) return '';
+  const nom = `l${legislature}b${numero}_${type === 'PION' ? 'proposition' : 'projet'}-loi`;
+  return `https://www.assemblee-nationale.fr/dyn/${legislature}/textes/${nom}`;
+}
+
+/** `noms` : élus et commissions par identifiant. `aujourdhui` et les dates rendues sont au format AAAA-MM-JJ. */
+export function textesOuverts(
+  dossiers: Dossier[],
+  reunions: Reunion[],
+  noms: Map<string, string>,
+  aujourdhui: string,
+) {
+  const nommer = (personnes: Liste<{ acteurRef: string }>) =>
+    liste(personnes)
+      .flatMap(({ acteurRef }) => noms.get(acteurRef) ?? [])
+      .join(', ');
   const agenda = new Map<string, { jour: string; seance: boolean }[]>();
   for (const reunion of reunions) {
     const jour = reunion.timeStampDebut.slice(0, 10);
@@ -90,12 +111,27 @@ export function textesOuverts(dossiers: Dossier[], reunions: Reunion[], aujourdh
     const suite = prochain
       ? `${prochain.seance ? 'séance publique' : 'commission'} le ${enFrancais(prochain.jour)}`
       : `rapport déposé le ${enFrancais(rapport!)}`;
+    const assemblee = tous.filter((a) => a.codeActe.startsWith('AN'));
+    const nomination = assemblee.filter(
+      (a) => a.codeActe.endsWith('COM-FOND-NOMIN') && a.rapporteurs,
+    );
+    const saisie = assemblee.filter((a) => a.codeActe.endsWith('COM-FOND-SAISIE')).at(-1);
+    const depots = tous
+      .filter((a) => a.codeActe.endsWith('-DEPOT') && pageTexte(a.texteAssocie ?? ''))
+      .map((a) => a.texteAssocie!);
     return {
       titre: dossier.titreDossier.titre,
       resume: '',
       ou_en_est_le_texte: `${lecture.libelleActe?.libelleCourt} : ${suite}.`,
       mis_a_jour: aujourdhui,
       page: `https://www.assemblee-nationale.fr/dyn/${dossier.legislature}/dossiers/${dossier.titreDossier.titreChemin || dossier.uid}`,
+      auteurs: nommer(dossier.initiateur?.acteurs?.acteur),
+      rapporteurs: nommer(nomination.at(-1)?.rapporteurs?.rapporteur),
+      commission: noms.get(saisie?.organeRef ?? '') ?? '',
+      texte: pageTexte(depots.at(-1)),
+      // Seul le premier texte déposé contient l'exposé des motifs.
+      depot: depots.at(0),
+      origine: pageTexte(depots.at(0)),
       prochain: prochain?.jour ?? '',
       // Au-delà de cette date, le texte n'est plus affiché, même si le site n'a pas été reconstruit.
       fin: [

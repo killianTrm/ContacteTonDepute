@@ -10,8 +10,24 @@ export interface Loi {
   page: string;
 }
 
+/** Résumé d'Hémicycle. Les listes sont séparées par « | ». */
+interface Resume extends Loi {
+  sources: string;
+  contenu: string;
+  arguments_partisans: string;
+  arguments_opposants: string;
+}
+
 /** Texte à l'ordre du jour de l'Assemblée. Dates au format AAAA-MM-JJ. */
 interface Texte extends Loi {
+  auteurs: string;
+  rapporteurs: string;
+  commission: string;
+  /** Adresses du texte actuel et du texte d'origine, qui contient l'exposé des motifs. */
+  texte: string;
+  origine: string;
+  expose: string[];
+  hemicycle?: Resume;
   prochain: string;
   fin: string;
 }
@@ -28,7 +44,7 @@ export function court(titre = ''): string {
 @Injectable({ providedIn: 'root' })
 export class Sujets {
   /** Résumés d'Hémicycle, avec l'adresse des dossiers officiels dans « sources ». */
-  private readonly lois = apiOuCopie<Loi & { sources: string }>(() => apiLois, 'lois.json');
+  private readonly lois = apiOuCopie<Resume>(() => apiLois, 'lois.json');
   /** Textes de l'Assemblée choisis par enregistrer.mjs : il n'y a que le fichier, pas d'API. */
   readonly textes = apiOuCopie<Texte>(() => 'textes.json', 'textes.json');
   readonly chargement = computed(() => this.lois.isLoading() || this.textes.isLoading());
@@ -50,7 +66,7 @@ export class Sujets {
           .filter((texte) => texte.fin >= this.aujourdhui)
           .map((texte): Texte => {
             const loi = this.enCours().find(({ sources }) => sources.includes(texte.page));
-            return loi ? { ...texte, titre: loi.titre, resume: loi.resume, page: loi.page } : texte;
+            return loi ? { ...texte, titre: loi.titre, resume: loi.resume, hemicycle: loi } : texte;
           }),
   );
 

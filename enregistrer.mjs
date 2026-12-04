@@ -3,7 +3,15 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { apiCommunes, apiDeputes, apiLois, archiveAgenda, archiveDossiers } from './src/app/api.ts';
+import {
+  apiCommunes,
+  apiDeputes,
+  apiLois,
+  archiveAgenda,
+  archiveDossiers,
+  archiveNoms,
+} from './src/app/api.ts';
+import { exposeDesMotifs } from './src/app/tous/expose.ts';
 import { textesOuverts } from './src/app/tous/selection.ts';
 
 const enregistrer = async (fichier, data) => {
@@ -39,22 +47,50 @@ for (const [fichier, api] of [
 // L'Assemblée ne publie que des archives ZIP, trop lourdes pour le navigateur.
 const dossier = await mkdtemp(join(tmpdir(), 'assemblee-'));
 try {
-  const lire = async (url, type) => {
+  const telecharger = async (url) => {
     const reponse = await fetch(url, { signal: AbortSignal.timeout(60_000) });
     if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
-    const archive = join(dossier, `${type}.zip`);
-    await writeFile(archive, await reponse.bytes());
-    execFileSync('unzip', ['-q', archive, `json/${type}/*`, '-d', dossier]);
-    const fichiers = await readdir(join(dossier, 'json', type));
+    return reponse;
+  };
+  const lire = async (url, ...types) => {
+    const archive = join(dossier, `${types[0]}.zip`);
+    await writeFile(archive, await (await telecharger(url)).bytes());
+    execFileSync('unzip', ['-q', archive, ...types.map((t) => `json/${t}/*`), '-d', dossier]);
     return Promise.all(
-      fichiers.map(async (f) => JSON.parse(await readFile(join(dossier, 'json', type, f)))[type]),
+      types.map(async (type) => {
+        const fichiers = await readdir(join(dossier, 'json', type));
+        return Promise.all(
+          fichiers.map(
+            async (f) => JSON.parse(await readFile(join(dossier, 'json', type, f)))[type],
+          ),
+        );
+      }),
     );
   };
-  const dossiers = await lire(archiveDossiers, 'dossierParlementaire');
-  const reunions = await lire(archiveAgenda, 'reunion');
+  const [dossiers] = await lire(archiveDossiers, 'dossierParlementaire');
+  const [reunions] = await lire(archiveAgenda, 'reunion');
+  const [acteurs, organes] = await lire(archiveNoms, 'acteur', 'organe');
+  const noms = new Map([
+    ...acteurs.map(({ uid, etatCivil: { ident } }) => [
+      uid['#text'],
+      `${ident.prenom} ${ident.nom}`,
+    ]),
+    ...organes.map(({ uid, libelle }) => [uid, libelle]),
+  ]);
   const aujourdhui = new Date().toISOString().slice(0, 10);
+  const textes = [];
+  for (const { depot, ...texte } of textesOuverts(dossiers, reunions, noms, aujourdhui)) {
+    let expose = [];
+    try {
+      const page = `https://www.assemblee-nationale.fr/dyn/opendata/${depot}.html`;
+      if (depot) expose = exposeDesMotifs(await (await telecharger(page)).text());
+    } catch (erreur) {
+      console.warn(`${depot} : sans exposé des motifs (${erreur.message})`);
+    }
+    textes.push({ ...texte, expose });
+  }
   // La liste peut être vide : l'Assemblée ne siège pas toute l'année.
-  await enregistrer('public/textes.json', textesOuverts(dossiers, reunions, aujourdhui));
+  await enregistrer('public/textes.json', textes);
 } catch (erreur) {
   console.warn(`public/textes.json : copie précédente gardée (${erreur.message})`);
 } finally {
