@@ -1,21 +1,45 @@
 dl {
-  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
 }
 
 dt {
-  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.875rem;
 }
 
 dd {
-  margin: 0.25rem 0 0.75rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+h2 {
+  margin-top: 2rem;
 }
 
 blockquote {
   margin: 0;
   padding-left: 1rem;
-  border-left: 4px solid #000091;
+  border-left: 4px solid var(--md-sys-color-primary);
+}
+
+ul {
+  padding-left: 1.25rem;
 }
 
 li {
   margin-bottom: 0.5rem;
+}
+
+/* Liens isolés : 48 px de haut pour être faciles à toucher. */
+blockquote > a,
+li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
 }

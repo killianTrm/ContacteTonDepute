@@ -15,11 +15,17 @@ a {
   position: absolute;
   top: 50%;
   left: 50%;
+  display: grid;
+  place-content: center;
+  min-height: 3rem;
   transform: translate(-50%, -50%);
+  transform-origin: 0 0; /* le centre, une fois la bulle décalée */
+  transition: var(--rebond);
   padding: 0.75rem 1rem;
-  border-radius: 2rem;
-  background: #c9191e;
-  color: #fff;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-tertiary);
+  box-shadow: var(--md-sys-elevation-level2);
+  color: var(--md-sys-color-on-primary);
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -31,10 +37,12 @@ a {
     padding: 0.375rem 0.75rem;
   }
 
+  &:hover {
+    scale: 1.06;
+  }
+
   &:hover,
   &:focus-visible {
-    outline: 3px solid #000091;
-    outline-offset: 3px;
     z-index: 1;
 
     span {
@@ -50,12 +58,11 @@ a {
     overflow: hidden;
     box-sizing: border-box;
     width: 17rem;
-    border: solid #000091;
-    border-width: 1px 1px 1px 4px;
-    border-radius: 0.25rem;
+    box-shadow: var(--md-sys-elevation-level2);
+    border-radius: var(--md-sys-shape-corner-small);
     padding: 0 0.75rem;
-    background: #fff;
-    color: #161616;
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
     font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.5;

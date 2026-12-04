@@ -1,57 +1,64 @@
+/* Le réseau reste visible autour du contenu, mais en retrait. */
 app-reseau {
   position: fixed;
   inset: 0 0 auto;
   z-index: -1;
   height: 100lvh;
+  opacity: 0.4;
 }
 
 main {
   box-sizing: border-box;
-  width: min(100% - 2rem, 46rem);
-  margin: 2rem auto;
-  padding: 1.5rem;
-  border: 1px solid #000091;
-  border-radius: 1rem;
-  background: #fff;
-}
+  width: min(100% - 1rem, 46rem);
+  margin: 0.5rem auto;
+  padding: 1rem;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface);
+  box-shadow: var(--md-sys-elevation-level2);
 
-.large {
-  width: min(100% - 2rem, 62rem);
+  @media (min-width: 40rem) {
+    width: min(100% - 3rem, 46rem);
+    margin: 2rem auto;
+    padding: 2rem;
+  }
+
+  &.large {
+    max-width: 64rem;
+    width: calc(100% - 1rem);
+  }
 }
 
 header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  font-weight: 600;
 
   a {
-    flex-shrink: 0;
+    transition: var(--rebond);
 
-    &:first-child {
-      border-radius: 50%;
+    &:hover {
+      scale: 1.06;
     }
   }
 
   .retour {
-    align-self: center;
     margin-left: auto;
+  }
+
+  .logo {
+    flex-shrink: 0;
+    border-radius: 50%;
   }
 
   img {
     display: block;
     box-sizing: border-box;
-    width: 5rem;
-    height: 5rem;
-    padding: 0.75rem;
-    border: 2px solid #000091;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0.5rem;
     border-radius: 50%;
+    background: var(--md-sys-color-primary-container);
     object-fit: contain;
-  }
-
-  h1 {
-    margin: 0;
-    align-self: center;
-    font-size: clamp(1rem, 5vw, 2rem);
   }
 }

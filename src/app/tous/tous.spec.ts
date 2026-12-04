@@ -20,7 +20,7 @@ describe('Tous', () => {
     });
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
-    const titres = () => [...page.querySelectorAll('li h3')].map((h3) => h3.textContent);
+    const titres = () => [...page.querySelectorAll('li h2')].map((h2) => h2.textContent);
     expect(titres()).toEqual(['La forêt', 'Collèges']);
 
     const champ = page.querySelector('input')!;

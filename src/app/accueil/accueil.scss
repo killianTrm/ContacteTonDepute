@@ -4,12 +4,19 @@
   left: 50%;
   transform: translate(-50%, -50%);
   width: min(60vw, 26rem);
-  background: #fff;
+  /* Bord fondu : le réseau s'efface derrière le texte au lieu d'être coupé net. */
+  border-radius: 50%;
+  background: var(--md-sys-color-surface);
+  box-shadow: 0 0 2rem 1.5rem var(--md-sys-color-surface);
   text-align: center;
 
   img {
     width: 65%;
     height: auto;
+
+    @media (max-width: 22rem) {
+      width: 50%;
+    }
   }
 
   h1 {
@@ -23,21 +30,27 @@
 
   /* Le texte reste sur la partie blanche, pour être lisible. */
   .tricolore {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
     margin-top: 0.5rem;
-    padding: 0.5rem 2.5rem;
-    border-radius: 2rem;
-    background: linear-gradient(90deg, #000091, #fff 2.5rem calc(100% - 2.5rem), #c9191e);
-    box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
-    color: #000091;
+    padding: 0 2.5rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: linear-gradient(
+      90deg,
+      var(--md-sys-color-primary),
+      #fff 2.5rem calc(100% - 2.5rem),
+      var(--md-sys-color-tertiary)
+    );
+    box-shadow: var(--md-sys-elevation-level2);
+    color: var(--md-sys-color-primary);
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
+    transition: var(--rebond);
 
-    &:hover,
-    &:focus-visible {
-      outline: 3px solid #000091;
-      outline-offset: 3px;
+    &:hover {
+      scale: 1.06;
     }
   }
 }

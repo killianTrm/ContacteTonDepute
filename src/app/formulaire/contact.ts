@@ -59,7 +59,7 @@ export class Contact {
     this.resultatDeputes
       .value()
       .filter((depute) => depute.departementCode === this.departement())
-      .sort((a, b) => a.circo - b.circo),
+      .sort((a, b) => this.estElu(b) - this.estElu(a) || a.circo - b.circo),
   );
 
   // Une grande ville est partagée entre plusieurs circonscriptions.
@@ -71,6 +71,11 @@ export class Contact {
     const code = commune === '75056' ? this.codePostal() : commune; // Paris : par arrondissement
     return (code && this.circonscriptions.hasValue() && this.circonscriptions.value()[code]) || [];
   });
+
+  /** 1 pour un élu de la commune, à placer en premier. */
+  private estElu({ circo }: Depute): number {
+    return +this.circos().includes(circo);
+  }
 
   readonly secteur = computed(() => {
     if (this.circos().length === 1) return 'circonscription';

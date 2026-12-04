@@ -1,4 +1,6 @@
 ul {
+  display: grid;
+  gap: 1rem;
   padding: 0;
   list-style: none;
 }
@@ -8,8 +10,9 @@ li {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid #ccc;
+  padding: 1rem;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
 
   div {
     flex: 1 1 14rem;
@@ -17,15 +20,25 @@ li {
 
   span {
     display: block;
-    color: #555;
+    color: var(--md-sys-color-on-surface-variant);
   }
 
   .elu {
-    color: #000091;
+    width: fit-content;
+    margin: 0.25rem 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--md-sys-shape-corner-small);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-primary);
+    font-size: 0.875rem;
     font-weight: 600;
+  }
+
+  .bouton {
+    flex: 1;
   }
 }
 
 .contester {
-  background: #c9191e;
+  background-color: var(--md-sys-color-tertiary);
 }

@@ -5,20 +5,15 @@
   box-sizing: border-box;
   height: 100%;
   padding: 1rem;
-  border: 1px solid #000091;
-  border-radius: 1rem;
-  background: #fff;
-  outline: 0;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface);
   cursor: pointer;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: scale 0.2s;
-  }
+  transition: var(--rebond);
 }
 
-h3 {
+h2 {
   margin: 0;
-  color: #000091;
   font-size: 1rem;
   overflow-wrap: anywhere;
 }
@@ -30,31 +25,40 @@ div {
   right: -1px;
   left: -1px;
   padding: 0 1rem 1rem;
-  border: 1px solid #000091;
+  border: 1px solid var(--md-sys-color-primary);
   border-top: 0;
   border-radius: 0 0 1rem 1rem;
   clip-path: inset(2px 0 0); /* Chrome laisse un trait aux coins du haut */
-  background: #fff;
+  background: var(--md-sys-color-surface);
   opacity: 0;
+  transition: opacity 0.3s;
   pointer-events: none;
 }
 
-:host(:hover),
 :host(:focus-within) {
-  z-index: 1;
-  scale: 1.06;
-  padding-bottom: calc(1rem + 1px);
-  border-bottom: 0;
-  border-radius: 1rem 1rem 0 0;
-  filter: drop-shadow(0 0.25rem 0.75rem rgb(0 0 0 / 30%));
-
-  div {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  border-color: var(--md-sys-color-primary);
 }
 
-/* La carte survolée passe devant celle qui a gardé le focus. */
-:host(:hover) {
-  z-index: 2;
+/* Pas de détail au survol sur petit écran ni sur écran tactile. */
+@media (hover: hover) and (min-width: 40rem) {
+  :host(:hover),
+  :host(:focus-within) {
+    z-index: 1;
+    scale: 1.06;
+    border-color: var(--md-sys-color-primary);
+    padding-bottom: calc(1rem + 1px);
+    border-bottom: 0;
+    border-radius: 1rem 1rem 0 0;
+    filter: drop-shadow(0 0.25rem 0.75rem rgb(0 0 0 / 30%));
+
+    div {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  /* La carte survolée passe devant celle qui a gardé le focus. */
+  :host(:hover) {
+    z-index: 2;
+  }
 }

@@ -40,7 +40,7 @@
 </ul>
 
 @if (sujets.attente().length) {
-  <h3>En attente</h3>
+  <h2>En attente</h2>
   <p>Ces textes ne sont pas à l’ordre du jour de l’Assemblée : ton député ne peut pas agir.</p>
   @for (loi of sujets.attente(); track loi.titre) {
     <details>

@@ -1,13 +1,12 @@
-label {
-  display: grid;
-  gap: 0.25rem;
-}
-
 input {
-  padding: 0.75rem 1.25rem;
-  border: 1px solid #000091;
-  border-radius: 2rem;
-  font: inherit;
+  padding: 0.5rem 1.5rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  transition: var(--rebond);
+
+  /* Moins que les boutons : la barre fait toute la largeur. */
+  &:hover {
+    scale: 1.02;
+  }
 }
 
 /* Une, deux ou trois cartes par ligne, selon la largeur. */
@@ -20,11 +19,18 @@ ul {
 }
 
 details {
-  padding: 0.75rem 0;
-  border-top: 1px solid #ccc;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+details > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
 }
 
 summary {
-  color: #000091;
+  padding: 0.75rem 0;
+  color: var(--md-sys-color-primary);
   font-weight: 600;
+  cursor: pointer;
 }

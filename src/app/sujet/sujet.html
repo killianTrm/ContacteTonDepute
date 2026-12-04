@@ -3,25 +3,33 @@
     <p>{{ fiche.resume }}</p>
   }
   <dl>
-    <dt>Étape actuelle (au {{ fiche.mis_a_jour | date: 'dd/MM/yyyy' }})</dt>
-    <dd>{{ fiche.ou_en_est_le_texte }}</dd>
+    <div>
+      <dt>Étape actuelle (au {{ fiche.mis_a_jour | date: 'dd/MM/yyyy' }})</dt>
+      <dd>{{ fiche.ou_en_est_le_texte }}</dd>
+    </div>
     @if (fiche.auteurs) {
-      <dt>Proposé par</dt>
-      <dd>{{ fiche.auteurs }}</dd>
+      <div>
+        <dt>Proposé par</dt>
+        <dd>{{ fiche.auteurs }}</dd>
+      </div>
     }
     @if (fiche.rapporteurs) {
-      <dt>Suivi à l’Assemblée par</dt>
-      <dd>{{ fiche.rapporteurs }}</dd>
+      <div>
+        <dt>Suivi à l’Assemblée par</dt>
+        <dd>{{ fiche.rapporteurs }}</dd>
+      </div>
     }
     @if (fiche.commission) {
-      <dt>Étudié par</dt>
-      <dd>{{ fiche.commission }}</dd>
+      <div>
+        <dt>Étudié par</dt>
+        <dd>{{ fiche.commission }}</dd>
+      </div>
     }
   </dl>
   <a class="bouton" routerLink="/formulaire" queryParamsHandling="preserve">Contacter un député</a>
 
   @if (fiche.expose.length) {
-    <h3>Pourquoi cette loi ?</h3>
+    <h2>Pourquoi cette loi ?</h2>
     <p>C’est le point de vue de l’auteur du texte, pas un résumé neutre.</p>
     <blockquote>
       @for (paragraphe of fiche.expose; track $index) {
@@ -41,7 +49,7 @@
       track partie.titre
     ) {
       @if (partie.liste) {
-        <h3>{{ partie.titre }}</h3>
+        <h2>{{ partie.titre }}</h2>
         <ul>
           @for (element of partie.liste.split(' | '); track $index) {
             <li>{{ element }}</li>
@@ -51,7 +59,7 @@
     }
   }
 
-  <h3>Aller plus loin</h3>
+  <h2>Aller plus loin</h2>
   <ul>
     @if (fiche.texte) {
       <li><a [href]="fiche.texte">Texte de loi complet</a></li>

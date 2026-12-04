@@ -116,5 +116,6 @@ describe('Deputes', () => {
       ['Camille e', 'Élu de votre arrondissement'],
       ['Camille f', 'Élu de votre arrondissement'],
     ]);
+    expect(page.querySelector('li strong')!.textContent).toBe('Camille e');
   });
 });
