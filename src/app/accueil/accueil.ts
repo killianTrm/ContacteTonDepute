@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Reseau } from '../reseau/reseau';
-import { sujets } from './sujets';
+import { Sujets } from './sujets';
 
 @Component({
   selector: 'app-accueil',
@@ -9,5 +9,5 @@ import { sujets } from './sujets';
   templateUrl: './accueil.html',
 })
 export class Accueil {
-  protected readonly sujets = sujets.map((sujet) => sujet.nom);
+  protected readonly sujets = inject(Sujets);
 }

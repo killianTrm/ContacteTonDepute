@@ -15,6 +15,11 @@ const depute = (id: string, departementCode: string, circo: number) => ({
   mail: `${id}@assemblee-nationale.fr`,
 });
 
+const repondreSujets = () =>
+  TestBed.inject(HttpTestingController)
+    .expectOne((req) => req.url.includes('ou_en_est_le_texte'))
+    .flush({ data: [{ titre: 'Corse', resume: '', ou_en_est_le_texte: 'Au Sénat.' }] });
+
 describe('Deputes', () => {
   it('liste les députés de la région, triés, puis filtre par département', async () => {
     TestBed.configureTestingModule({ providers: [provideHttpClientTesting()] });
@@ -34,6 +39,7 @@ describe('Deputes', () => {
     const liens = () => [...page.querySelectorAll('li a')].map((a) => a.getAttribute('href'));
 
     fixture.detectChanges();
+    repondreSujets();
     choisir(0, '2a,2b');
     TestBed.inject(HttpTestingController)
       .expectOne((req) => req.url.includes('departementCode__in=2a,2b&'))
@@ -55,6 +61,7 @@ describe('Deputes', () => {
     const fixture = TestBed.createComponent(Deputes);
     fixture.componentRef.setInput('sujet', 'Taxe gigaOctet');
     fixture.detectChanges();
+    repondreSujets();
     const lien = () => fixture.componentInstance['lienMail'](depute('a', '33', 1));
     const champs = (fixture.nativeElement as HTMLElement).querySelectorAll('input');
     ['Zoé', 'L’Hôte & $& fils', '33000'].forEach((valeur, i) => {
@@ -69,8 +76,14 @@ describe('Deputes', () => {
       .flush([{ nom: 'Bordeaux' }]);
     await fixture.whenStable();
     const url = new URL(lien());
-    expect(url.searchParams.get('subject')).toContain('gigaoctets');
+    expect(url.searchParams.get('subject')).toContain('Taxe gigaOctet');
     expect(url.searchParams.get('body')).toMatch(/Zoé L’Hôte & \$& fils\r\nBordeaux \(33000\)$/);
     expect(url.searchParams.get('body')).not.toContain('[');
+
+    fixture.componentRef.setInput('sujet', 'Corse');
+    const generique = new URL(lien());
+    expect(generique.searchParams.get('subject')).toContain('Corse');
+    expect(generique.searchParams.get('body')).toContain('« Corse »');
+    expect(generique.searchParams.get('body')).not.toContain('[');
   });
 });

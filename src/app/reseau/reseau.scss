@@ -21,13 +21,64 @@ a {
   background: #c9191e;
   color: #fff;
   font-weight: 600;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 12rem;
+  box-sizing: border-box;
+
+  @media (max-width: 66rem) {
+    max-width: 10rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  @media (orientation: portrait) {
+    max-width: 17rem;
+  }
 
   &:hover,
   &:focus-visible {
     outline: 3px solid #000091;
     outline-offset: 3px;
+    z-index: 1;
+
+    span {
+      visibility: visible;
+    }
+  }
+
+  span {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    display: -webkit-box;
+    overflow: hidden;
+    box-sizing: border-box;
+    width: 17rem;
+    border: solid #000091;
+    border-width: 1px 1px 1px 4px;
+    border-radius: 0.25rem;
+    padding: 0 0.75rem;
+    background: #fff;
+    color: #161616;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    visibility: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    &.milieu {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    &.droite {
+      right: 0;
+      left: auto;
+    }
   }
 }
 

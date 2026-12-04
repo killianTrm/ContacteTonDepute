@@ -2,16 +2,19 @@
 
 <ng-content />
 
-@for (point of points(); track point.sujet) {
+@for (point of points(); track point.sujet?.nom) {
   <a
     routerLink="/deputes"
-    [queryParams]="{ sujet: point.sujet }"
+    [queryParams]="{ sujet: point.sujet?.nom }"
     [style.translate]="point.x + 'px ' + point.y + 'px'"
     (mouseenter)="activer(point)"
     (mouseleave)="activer()"
     (focus)="activer(point)"
     (blur)="activer()"
-    >{{ point.sujet }}</a
+    >{{ point.sujet?.nom
+    }}<span [class.milieu]="!point.x" [class.droite]="point.x! > 0">{{
+      point.sujet?.description
+    }}</span></a
   >
 }
 

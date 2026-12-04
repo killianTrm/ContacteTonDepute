@@ -6,8 +6,24 @@
     <h1>Contacte ton député</h1>
   </header>
 
-  @if (mails().length) {
-    <h2>{{ sujet() }}</h2>
+  @if (fiche(); as fiche) {
+    <h2>{{ fiche.nom }}</h2>
+    <p>{{ fiche.detail }}</p>
+    @if (fiche.amendement) {
+      <p><a [href]="fiche.amendement">Lire l’amendement officiel</a></p>
+    }
+    <dl>
+      @if (fiche.loi; as loi) {
+        <dt>Étape actuelle (au {{ loi.mis_a_jour | date: 'dd/MM/yyyy' }})</dt>
+        <dd>
+          {{ loi.ou_en_est_le_texte }}
+          <a [href]="loi.page">Source : Hémicycle (résumé non officiel)</a>
+        </dd>
+      } @else {
+        <dt>Étape actuelle</dt>
+        <dd>{{ lois.isLoading() ? 'Chargement…' : 'Indisponible pour le moment.' }}</dd>
+      }
+    </dl>
     <!-- autocomplete="off" : le navigateur ne doit pas mémoriser ces informations. -->
     <div class="filtres">
       <label>
@@ -51,6 +67,16 @@
         Ton mail sera prérempli quand tu cliqueras sur « Écrire ».
       } @else {
         Remplis ces champs pour obtenir un mail prérempli. Ils ne sont pas enregistrés.
+      }
+    </p>
+  } @else if (sujet()) {
+    <p role="status">
+      @if (lois.isLoading()) {
+        Chargement du sujet…
+      } @else if (lois.error()) {
+        Impossible de charger ce sujet, réessaie plus tard.
+      } @else {
+        Ce sujet n’est plus en discussion.
       }
     </p>
   }

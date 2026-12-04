@@ -1,6 +1,8 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, input, linkedSignal, signal } from '@angular/core';
-import { sujets } from '../accueil/sujets';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { mails } from '../accueil/mails';
+import { Sujets } from '../accueil/sujets';
 import { Reseau } from '../reseau/reseau';
 import { regions } from './regions';
 
@@ -20,15 +22,17 @@ const API =
 
 @Component({
   selector: 'app-deputes',
-  imports: [Reseau],
+  imports: [DatePipe, Reseau],
   styleUrl: './deputes.scss',
   templateUrl: './deputes.html',
 })
 export class Deputes {
   /** Paramètre « sujet » de l'URL. */
   readonly sujet = input<string>();
-  protected readonly mails = computed(
-    () => sujets.find((sujet) => sujet.nom === this.sujet())?.mails ?? [],
+  protected readonly lois = inject(Sujets).lois;
+  private readonly sujets = inject(Sujets).liste;
+  protected readonly fiche = computed(() =>
+    this.sujets().find((sujet) => sujet.nom === this.sujet()),
   );
 
   protected readonly prenom = signal('');
@@ -44,7 +48,7 @@ export class Deputes {
     return communes.length === 1 ? communes[0].nom : '';
   });
   protected readonly complet = computed(
-    () => !!(this.mails().length && this.prenom() && this.nom() && this.commune()),
+    () => !!(this.fiche() && this.prenom() && this.nom() && this.commune()),
   );
 
   protected readonly regions = regions;
@@ -74,10 +78,11 @@ export class Deputes {
     const adresse = `mailto:${depute.mail}`;
     if (!this.complet()) return adresse;
 
-    const mail = this.mails()[Math.floor(Math.random() * this.mails().length)];
+    const mail = mails[Math.floor(Math.random() * mails.length)];
     const remplir = (texte: string) =>
       encodeURIComponent(
         texte
+          .replaceAll('[Sujet]', () => this.fiche()!.nom)
           .replaceAll('[Prénom Nom]', () => `${this.prenom()} ${this.nom()}`)
           .replaceAll('[Commune / Code postal]', () => `${this.commune()} (${this.codePostal()})`)
           .replaceAll('[Commune]', () => this.commune())

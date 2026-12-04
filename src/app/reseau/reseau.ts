@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   DestroyRef,
   ElementRef,
@@ -18,12 +19,17 @@ import {
   type SimulationNodeDatum,
 } from 'd3-force';
 
+interface Sujet {
+  nom: string;
+  description: string;
+}
+
 interface Neurone extends SimulationNodeDatum {
   cibleX: number;
   cibleY: number;
   rayon: number;
   phase: number;
-  sujet?: string;
+  sujet?: Sujet;
 }
 
 interface Synapse {
@@ -35,13 +41,13 @@ interface Synapse {
 @Component({
   selector: 'app-reseau',
   imports: [RouterLink],
-  host: { '(window:resize)': 'construire()' },
+  host: { '(window:resize)': 'construire(true)' },
   styleUrl: './reseau.scss',
   templateUrl: './reseau.html',
 })
 export class Reseau {
   /** Sans sujet, le réseau sert de fond fixe. */
-  readonly sujets = input<string[]>([]);
+  readonly sujets = input<Sujet[]>([]);
 
   protected readonly points = signal<Neurone[]>([]);
   protected readonly fige = signal(matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -54,8 +60,9 @@ export class Reseau {
   private image = 0;
 
   constructor() {
+    // Relancé quand les sujets arrivent de l'API.
+    afterRenderEffect(() => this.construire());
     afterNextRender(() => {
-      this.construire();
       if (this.sujets().length && !this.fige()) this.animer();
     });
     inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.image));
@@ -73,7 +80,7 @@ export class Reseau {
   }
 
   /** Les coordonnées partent du centre de l'écran, où se trouve l'image. */
-  protected construire(): void {
+  protected construire(redimension = false): void {
     const canvas = this.canvas().nativeElement;
     const largeur = canvas.clientWidth / 2;
     const hauteur = canvas.clientHeight / 2;
@@ -81,7 +88,7 @@ export class Reseau {
     const pixelsX = Math.round(largeur * 2 * ratio);
     const pixelsY = Math.round(hauteur * 2 * ratio);
     // Sur mobile, la barre d'adresse déclenche « resize » au défilement sans changer le canvas.
-    if (canvas.width === pixelsX && canvas.height === pixelsY) return;
+    if (redimension && canvas.width === pixelsX && canvas.height === pixelsY) return;
     canvas.width = pixelsX;
     canvas.height = pixelsY;
     canvas.getContext('2d')!.setTransform(ratio, 0, 0, ratio, largeur * ratio, hauteur * ratio);
@@ -94,18 +101,9 @@ export class Reseau {
       rayon: Math.min(largeur * 0.6, 208) + 16,
       phase: 0,
     };
-    // Premier sujet là où il reste de la place : sur le côté en paysage, au-dessus en portrait.
-    const depart = largeur > hauteur ? -0.5 : -Math.PI / 2;
     const points = this.sujets().map((sujet, i): Neurone => {
-      const angle = depart + (i * 2 * Math.PI) / this.sujets().length;
-      const distance = centre.rayon + 110;
-      return {
-        sujet,
-        cibleX: Math.cos(angle) * distance,
-        cibleY: Math.sin(angle) * distance,
-        rayon: 80,
-        phase: 0,
-      };
+      const { x, y } = placer(i, this.sujets().length, largeur, hauteur, centre.rayon);
+      return { sujet, cibleX: x, cibleY: y, fx: x, fy: y, rayon: 50, phase: 0 };
     });
     const libres = Array.from(
       { length: Math.min(160, Math.max(50, (largeur * hauteur) / 2000)) },
@@ -166,7 +164,7 @@ export class Reseau {
   private animer(): void {
     this.temps++;
     for (const n of this.neurones) {
-      if (n.sujet || n.fx === 0) continue;
+      if (n.fx !== undefined) continue;
       n.x = n.cibleX + Math.cos(this.temps / 90 + n.phase) * 6;
       n.y = n.cibleY + Math.sin(this.temps / 110 + n.phase) * 6;
     }
@@ -187,7 +185,7 @@ export class Reseau {
     };
 
     for (const { source, target, phase } of this.synapses) {
-      const versSujet = source.fx === 0;
+      const versSujet = !!target.sujet;
       const active = versSujet && target === this.actif;
       contexte.globalAlpha = active ? 0.9 : 0.25;
       contexte.lineWidth = active ? 2 : 1;
@@ -214,4 +212,19 @@ function plusProches(neurone: Neurone, autres: Neurone[]): Neurone[] {
     .filter((autre) => autre !== neurone)
     .sort((a, b) => distance(a) - distance(b))
     .slice(0, 3);
+}
+
+/** Les sujets se rangent de part et d'autre de l'image : à gauche et à droite, ou dessus et dessous. */
+function placer(i: number, total: number, largeur: number, hauteur: number, rayon: number) {
+  const cote = i % 2 ? -1 : 1;
+  const rang = Math.floor(i / 2);
+  if (largeur < hauteur) {
+    return { x: cote * rang * 12, y: -cote * (rayon + 14 + rang * 56) };
+  }
+  const rangs = Math.ceil(total / 2);
+  const t = rangs > 1 ? (rang / (rangs - 1)) * 2 - 1 : 0;
+  return {
+    x: cote * Math.min(rayon + 130 + (1 - Math.abs(t)) * 60, largeur - 100),
+    y: t * Math.min(hauteur - 100, 230),
+  };
 }
