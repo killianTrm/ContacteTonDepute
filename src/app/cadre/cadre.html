@@ -2,8 +2,16 @@
 
 <main>
   <header>
-    <img src="images/marianne.svg" alt="" width="400" height="400" />
+    <a routerLink="/">
+      <img src="images/marianne.svg" alt="Retour à l’accueil" width="400" height="400" />
+    </a>
     <h1>Contacte ton député</h1>
+    <a
+      class="bouton retour"
+      [routerLink]="retour()"
+      [queryParamsHandling]="retour() === '/' ? null : 'preserve'"
+      >Retour</a
+    >
   </header>
 
   @if (fiche(); as fiche) {

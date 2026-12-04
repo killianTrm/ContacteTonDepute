@@ -77,6 +77,9 @@ describe('Deputes', () => {
     await harness.fixture.whenStable();
     expect(router.url).toBe('/deputes?sujet=Corse');
 
+    expect(page.querySelector('header a')!.getAttribute('href')).toBe('/');
+    expect(page.querySelector('.retour')!.getAttribute('href')).toBe('/formulaire?sujet=Corse');
+
     const liens = [...page.querySelectorAll<HTMLAnchorElement>('li a')].map((a) => new URL(a.href));
     expect(liens.map((lien) => lien.pathname[0])).toEqual(['a', 'a', 'b', 'b']);
     expect(liens[0].searchParams.get('subject')).toBe('Soutien au texte « Corse »');

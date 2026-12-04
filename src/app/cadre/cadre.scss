@@ -21,9 +21,22 @@ header {
   gap: 1rem;
   margin-bottom: 1.5rem;
 
-  img {
-    box-sizing: border-box;
+  a {
     flex-shrink: 0;
+
+    &:first-child {
+      border-radius: 50%;
+    }
+  }
+
+  .retour {
+    align-self: center;
+    margin-left: auto;
+  }
+
+  img {
+    display: block;
+    box-sizing: border-box;
     width: 5rem;
     height: 5rem;
     padding: 0.75rem;
@@ -35,5 +48,6 @@ header {
   h1 {
     margin: 0;
     align-self: center;
+    font-size: clamp(1rem, 5vw, 2rem);
   }
 }
