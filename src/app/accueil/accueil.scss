@@ -1,0 +1,23 @@
+.centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(60vw, 26rem);
+  background: #fff;
+  text-align: center;
+
+  img {
+    width: 65%;
+    height: auto;
+  }
+
+  h1 {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.25rem, 5vw, 2rem);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}

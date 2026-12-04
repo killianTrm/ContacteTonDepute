@@ -1,0 +1,22 @@
+<canvas #canvas aria-hidden="true"></canvas>
+
+<ng-content />
+
+@for (point of points(); track point.sujet) {
+  <a
+    routerLink="/deputes"
+    [queryParams]="{ sujet: point.sujet }"
+    [style.translate]="point.x + 'px ' + point.y + 'px'"
+    (mouseenter)="activer(point)"
+    (mouseleave)="activer()"
+    (focus)="activer(point)"
+    (blur)="activer()"
+    >{{ point.sujet }}</a
+  >
+}
+
+@if (points().length) {
+  <button type="button" (click)="basculer()">
+    {{ fige() ? 'Animer le réseau' : 'Figer le réseau' }}
+  </button>
+}
