@@ -14,6 +14,9 @@
     <li>
       <div>
         <strong>{{ depute.prenom }} {{ depute.nom }}</strong>
+        @if (contact.circos().includes(depute.circo)) {
+          <span class="elu">Élu de votre {{ contact.secteur() }}</span>
+        }
         <span>{{ depute.departementNom }}, circonscription {{ depute.circo }}</span>
         <span>{{ depute.groupe }}</span>
       </div>

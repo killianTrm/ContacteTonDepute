@@ -14,7 +14,7 @@ const loi = (titre: string, ou_en_est_le_texte: string): Loi => ({
 
 describe('Accueil', () => {
   it('relie chaque texte en discussion à sa fiche', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
     // jsdom ne sait pas dessiner : chaque méthode du contexte devient sans effet.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
       new Proxy({}, { get: () => () => undefined }) as never,

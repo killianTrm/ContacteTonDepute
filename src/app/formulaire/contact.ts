@@ -1,8 +1,10 @@
+import { httpResource } from '@angular/common/http';
 import { computed, Injectable, linkedSignal, signal } from '@angular/core';
 import { apiCommunes, apiDeputes } from '../api';
 import { apiOuCopie } from '../api-ou-copie';
 
 interface Commune {
+  code: string;
   nom: string;
   codesPostaux: string[];
   departement: { code: string; nom: string };
@@ -59,6 +61,21 @@ export class Contact {
       .filter((depute) => depute.departementCode === this.departement())
       .sort((a, b) => a.circo - b.circo),
   );
+
+  // Une grande ville est partagée entre plusieurs circonscriptions.
+  private readonly circonscriptions = httpResource<Record<string, number[]>>(
+    () => 'circonscriptions.json',
+  );
+  readonly circos = computed(() => {
+    const commune = this.commune()?.code;
+    const code = commune === '75056' ? this.codePostal() : commune; // Paris : par arrondissement
+    return (code && this.circonscriptions.hasValue() && this.circonscriptions.value()[code]) || [];
+  });
+
+  readonly secteur = computed(() => {
+    if (this.circos().length === 1) return 'circonscription';
+    return this.commune()?.code === '75056' ? 'arrondissement' : 'ville';
+  });
 
   readonly complet = computed(
     () => !!(this.prenom().trim() && this.nom().trim() && this.commune()),

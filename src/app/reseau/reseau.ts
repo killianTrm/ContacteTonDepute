@@ -36,7 +36,6 @@ export class Reseau {
   readonly sujets = input<Loi[]>([]);
 
   protected readonly points = signal<Neurone[]>([]);
-  protected readonly fige = signal(matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private neurones: Neurone[] = [];
@@ -49,9 +48,18 @@ export class Reseau {
     // Relancés quand les sujets arrivent de l'API.
     afterRenderEffect(() => this.construire());
     afterRenderEffect((onCleanup) => {
-      if (!this.sujets().length || this.fige()) return;
-      this.animer();
-      onCleanup(() => cancelAnimationFrame(this.image));
+      if (!this.sujets().length) return;
+      const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)');
+      const adapter = () => {
+        cancelAnimationFrame(this.image);
+        if (!mouvementReduit.matches) this.animer();
+      };
+      adapter();
+      mouvementReduit.addEventListener('change', adapter);
+      onCleanup(() => {
+        mouvementReduit.removeEventListener('change', adapter);
+        cancelAnimationFrame(this.image);
+      });
     });
   }
 

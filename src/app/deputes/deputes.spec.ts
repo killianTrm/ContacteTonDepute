@@ -5,6 +5,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { Cadre } from '../cadre/cadre';
+import { Contact } from '../formulaire/contact';
 import { Reseau } from '../reseau/reseau';
 
 const depute = (id: string, departementCode: string, circo: number) => ({
@@ -39,6 +40,9 @@ describe('Deputes', () => {
     const page = harness.fixture.nativeElement as HTMLElement;
 
     expect(router.url).toBe('/formulaire?sujet=Corse');
+    http
+      .expectOne('circonscriptions.json')
+      .flush({ '2A004': [1, 2], '2A006': [1], '75001': [1], '75006': [2, 11] });
     await repondre('ou_en_est_le_texte', {
       data: [{ titre: 'Corse', resume: '', ou_en_est_le_texte: 'Au Sénat.' }],
     });
@@ -50,13 +54,14 @@ describe('Deputes', () => {
       champ.value = valeur;
       champ.dispatchEvent(new Event('input'));
     });
-    const commune = (nom: string) => ({
+    const commune = (nom: string, code: string) => ({
       nom,
+      code,
       codesPostaux: ['20000'],
       departement: { code: '2A', nom: 'Corse-du-Sud' },
       region: { nom: 'Corse' },
     });
-    await repondre('codePostal=20000', [commune('Ajaccio'), commune('Alata')]);
+    await repondre('codePostal=20000', [commune('Ajaccio', '2A004'), commune('Alata', '2A006')]);
     expect(formulaire.checkValidity()).toBe(false);
     const choix = page.querySelector('select')!;
     choix.value = 'Ajaccio';
@@ -78,6 +83,36 @@ describe('Deputes', () => {
     expect(liens[1].searchParams.get('subject')).toBe('Opposition au texte « Corse »');
     expect(liens[0].searchParams.get('body')).toContain('voter en sa faveur');
     expect(liens[1].searchParams.get('body')).toContain('voter contre');
-    expect(liens[0].searchParams.get('body')).toMatch(/Zoé L’Hôte & fils\r\nAjaccio \(20000\)$/);
+    // Ajaccio est partagée entre deux circonscriptions, Alata non.
+    const elus = () =>
+      [...page.querySelectorAll('.elu')].map((elu) => [
+        elu.closest('li')!.querySelector('strong')!.textContent,
+        elu.textContent,
+      ]);
+    expect(elus()).toEqual([
+      ['Camille a', 'Élu de votre ville'],
+      ['Camille b', 'Élu de votre ville'],
+    ]);
+    const contact = TestBed.inject(Contact);
+    contact.commune.set(contact.communes()[1]);
+    await harness.fixture.whenStable();
+    expect(elus()).toEqual([['Camille a', 'Élu de votre circonscription']]);
+
+    // À Paris, le code postal donne l'arrondissement.
+    const paris = { ...commune('Paris', '75056'), departement: { code: '75', nom: 'Paris' } };
+    const elusParis = async (codePostal: string) => {
+      contact.codePostal.set(codePostal);
+      await repondre(`codePostal=${codePostal}`, []);
+      contact.commune.set(paris);
+      await repondre('departementCode__exact=75', {
+        data: [depute('d', '75', 1), depute('e', '75', 2), depute('f', '75', 11)],
+      });
+      return elus();
+    };
+    expect(await elusParis('75001')).toEqual([['Camille d', 'Élu de votre circonscription']]);
+    expect(await elusParis('75006')).toEqual([
+      ['Camille e', 'Élu de votre arrondissement'],
+      ['Camille f', 'Élu de votre arrondissement'],
+    ]);
   });
 });
