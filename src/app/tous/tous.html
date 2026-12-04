@@ -1,6 +1,11 @@
 <label>
   Rechercher un sujet
-  <input #r type="search" (input)="recherche.set(r.value)" />
+  <input
+    #r
+    type="search"
+    placeholder="Ex. : budget, forêt, santé…"
+    (input)="recherche.set(r.value)"
+  />
 </label>
 
 <p role="status">
@@ -17,8 +22,19 @@
 <ul>
   @for (texte of resultats(); track texte.titre) {
     <li>
-      <a routerLink="/sujet" [queryParams]="{ sujet: texte.titre }">{{ court(texte.titre) }}</a>
-      <span>{{ texte.ou_en_est_le_texte }}</span>
+      <app-carte [titre]="court(texte.titre)">
+        <p>{{ texte.ou_en_est_le_texte }}</p>
+        @if (texte.resume) {
+          <p>{{ texte.resume }}</p>
+        }
+        <a
+          class="bouton"
+          routerLink="/sujet"
+          [queryParams]="{ sujet: texte.titre }"
+          [attr.aria-label]="'Choisir ce sujet : ' + court(texte.titre)"
+          >Choisir ce sujet</a
+        >
+      </app-carte>
     </li>
   }
 </ul>
