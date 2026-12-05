@@ -4,6 +4,8 @@
   --md-sys-color-on-primary: #fff;
   --md-sys-color-primary-container: color-mix(in srgb, #000091 10%, #fff);
   --md-sys-color-tertiary: #c9191e;
+  --md-sys-color-tertiary-container: color-mix(in srgb, #c9191e 10%, #fff);
+  --md-sys-color-on-tertiary-container: color-mix(in srgb, #c9191e 75%, #000);
   --md-sys-color-surface: #fff;
   --md-sys-color-surface-container: color-mix(in srgb, #000091 4%, #fff);
   --md-sys-color-on-surface: #161616;
@@ -14,6 +16,7 @@
   --md-sys-shape-corner-large: 1rem;
   --md-sys-shape-corner-extra-large: 1.75rem;
   --md-sys-shape-corner-full: 2rem;
+  --md-sys-elevation-level1: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
   --md-sys-elevation-level2: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
 }
 
@@ -57,7 +60,9 @@ button,
   background-color: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   font: inherit;
-  font-weight: 600;
+  /* Typographie « label large » de Material 3. */
+  font-weight: 500;
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
 

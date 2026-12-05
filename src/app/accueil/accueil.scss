@@ -28,29 +28,33 @@
     margin: 0.25rem 0 0;
   }
 
-  /* Le texte reste sur la partie blanche, pour être lisible. */
-  .tricolore {
-    display: inline-flex;
-    align-items: center;
-    min-height: 3rem;
+  .bouton {
+    position: relative;
     margin-top: 0.5rem;
-    padding: 0 2.5rem;
-    border-radius: var(--md-sys-shape-corner-full);
-    background: linear-gradient(
-      90deg,
-      var(--md-sys-color-primary),
-      #fff 2.5rem calc(100% - 2.5rem),
-      var(--md-sys-color-tertiary)
-    );
-    box-shadow: var(--md-sys-elevation-level2);
-    color: var(--md-sys-color-primary);
-    font-weight: 600;
-    text-decoration: none;
     white-space: nowrap;
     transition: var(--rebond);
 
     &:hover {
-      scale: 1.06;
+      scale: 1.04;
+      box-shadow: var(--md-sys-elevation-level1);
+    }
+
+    /* Liseré tricolore ; le contour fait ressortir le blanc sur le fond blanc. */
+    &::after {
+      content: '';
+      position: absolute;
+      top: calc(100% + 0.375rem);
+      left: 25%;
+      width: 50%;
+      height: 0.25rem;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: linear-gradient(
+        90deg,
+        var(--md-sys-color-primary) 33.3%,
+        #fff 0 66.6%,
+        var(--md-sys-color-tertiary) 0
+      );
+      box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant);
     }
   }
 }
