@@ -42,6 +42,15 @@ blockquote {
   }
 }
 
+.etoile,
+.mention {
+  color: var(--md-sys-color-tertiary);
+}
+
+.mention {
+  font-size: 0.875rem;
+}
+
 ul {
   padding-left: 1.25rem;
 }
