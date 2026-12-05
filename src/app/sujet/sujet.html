@@ -28,6 +28,20 @@
   </dl>
   <a class="bouton" routerLink="/formulaire" queryParamsHandling="preserve">Contacter un député</a>
 
+  @if (fiche.articles?.length) {
+    <h2>Les articles proposés</h2>
+    <p>Le texte tel qu’il est arrivé à l’Assemblée ; il a pu changer depuis.</p>
+    <section class="articles">
+      @for (ligne of fiche.articles; track $index) {
+        @if (titre.test(ligne)) {
+          <h3>{{ ligne }}</h3>
+        } @else {
+          <p>{{ ligne }}</p>
+        }
+      }
+    </section>
+  }
+
   @if (fiche.expose.length) {
     <h2>Pourquoi cette loi ?</h2>
     <p>C’est le point de vue de l’auteur du texte, pas un résumé neutre.</p>
@@ -35,7 +49,6 @@
       @for (paragraphe of fiche.expose; track $index) {
         <p>{{ paragraphe }}</p>
       }
-      <a [href]="fiche.origine">Lire la suite</a>
     </blockquote>
   }
 

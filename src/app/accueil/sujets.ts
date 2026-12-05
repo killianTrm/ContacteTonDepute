@@ -27,6 +27,8 @@ interface Texte extends Loi {
   texte: string;
   origine: string;
   expose: string[];
+  /** Lignes du dispositif : « Article 1er », puis ses alinéas. */
+  articles?: string[];
   hemicycle?: Resume;
   prochain: string;
   fin: string;

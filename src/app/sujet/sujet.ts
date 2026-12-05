@@ -13,5 +13,7 @@ export class Sujet {
   /** Paramètre « sujet » de l'URL. */
   readonly sujet = input<string>();
   private readonly sujets = inject(Sujets);
+  /** Intertitres du dispositif. */
+  protected readonly titre = /^(Article|TITRE|Chapitre|Section) /i;
   protected readonly fiche = computed(() => this.sujets.trouver(this.sujet()));
 }

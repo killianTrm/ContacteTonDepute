@@ -8,8 +8,8 @@ const decoder = (texte: string) =>
       : String.fromCodePoint(hexa ? parseInt(hexa, 16) : parseInt(decimal, 10)),
   );
 
-/** Premiers paragraphes de l'exposé des motifs d'un texte déposé, ou rien s'il n'en a pas. */
-export function exposeDesMotifs(html: string): string[] {
+/** Exposé des motifs et articles d'un texte déposé. Un texte venu du Sénat n'a que ses articles. */
+export function exposeDesMotifs(html: string): { expose: string[]; articles: string[] } {
   const lignes = html
     .replace(/<(style|script)[\s\S]*?<\/\1>/g, '')
     .replace(/<\/(p|div|h\d)>/g, '\0')
@@ -21,17 +21,20 @@ export function exposeDesMotifs(html: string): string[] {
         .replace(/\s+/g, ' ')
         .replace(/ ([,.])/g, '$1')
         .trim(),
-    );
+    )
+    // ni lignes vides, ni numéros de page « – 1 – », ni « Mesdames, Messieurs »
+    .filter((ligne) => ligne && !/^– \d+ –$|^Mesdames, Messieurs/.test(ligne));
   const debut = lignes.findIndex((ligne) => /^expos[ée] des motifs/i.test(ligne));
   // Dans les budgets, chaque article a son propre exposé : il n'explique pas le texte entier.
-  if (debut < 0 || lignes.slice(0, debut).some((ligne) => /^Article /i.test(ligne))) return [];
+  if (debut >= 0 && lignes.slice(0, debut).some((ligne) => /^Article /i.test(ligne)))
+    return { expose: [], articles: [] };
+  // Début du dispositif. Pas « TITRE Ier » : l'exposé cite souvent ses titres.
   const fin = lignes.findIndex(
     (ligne, i) => i > debut && /^Article (1|premier|unique)/i.test(ligne),
   );
-  const extrait: string[] = [];
-  for (const ligne of lignes.slice(debut + 1, fin < 0 ? undefined : fin)) {
-    if (extrait.join('').length > 900) break;
-    if (ligne.length > 60) extrait.push(ligne); // ni titres, ni « Mesdames, Messieurs »
-  }
-  return extrait;
+  if (fin < 0) return { expose: debut < 0 ? [] : lignes.slice(debut + 1), articles: [] };
+  if (debut < 0) return { expose: [], articles: lignes.slice(fin) };
+  // Juste avant le premier article, le titre « PROPOSITION DE LOI » répété.
+  const titre = /^(PROPOSITION|PROJET) DE LOI/.test(lignes[fin - 1]) ? 1 : 0;
+  return { expose: lignes.slice(debut + 1, fin - titre), articles: lignes.slice(fin) };
 }

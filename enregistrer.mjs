@@ -80,14 +80,14 @@ try {
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const textes = [];
   for (const { depot, ...texte } of textesOuverts(dossiers, reunions, noms, aujourdhui)) {
-    let expose = [];
+    let contenu = { expose: [], articles: [] };
     try {
       const page = `https://www.assemblee-nationale.fr/dyn/opendata/${depot}.html`;
-      if (depot) expose = exposeDesMotifs(await (await telecharger(page)).text());
+      if (depot) contenu = exposeDesMotifs(await (await telecharger(page)).text());
     } catch (erreur) {
       console.warn(`${depot} : sans exposé des motifs (${erreur.message})`);
     }
-    textes.push({ ...texte, expose });
+    textes.push({ ...texte, ...contenu });
   }
   // La liste peut être vide : l'Assemblée ne siège pas toute l'année.
   await enregistrer('public/textes.json', textes);

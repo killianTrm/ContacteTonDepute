@@ -28,6 +28,20 @@ blockquote {
   border-left: 4px solid var(--md-sys-color-primary);
 }
 
+.articles {
+  padding: 1rem;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+
+  h3 {
+    margin: 1.5rem 0 0.5rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+}
+
 ul {
   padding-left: 1.25rem;
 }
@@ -37,7 +51,6 @@ li {
 }
 
 /* Liens isolés : 48 px de haut pour être faciles à toucher. */
-blockquote > a,
 li > a {
   display: inline-flex;
   align-items: center;
