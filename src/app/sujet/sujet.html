@@ -28,11 +28,12 @@
   </dl>
   <a class="bouton" routerLink="/formulaire" queryParamsHandling="preserve">Contacter un député</a>
 
-  @if (fiche.articles?.length) {
+  <!-- Sans fichier, le serveur renvoie la page HTML : erreur de lecture, la section reste cachée. -->
+  @if (articles.hasValue() && articles.value().length) {
     <h2>Les articles proposés</h2>
     <p>Le texte tel qu’il est arrivé à l’Assemblée ; il a pu changer depuis.</p>
     <section class="articles">
-      @for (ligne of fiche.articles; track $index) {
+      @for (ligne of articles.value(); track $index) {
         @if (titre.test(ligne)) {
           <h3>{{ ligne }}</h3>
         } @else {

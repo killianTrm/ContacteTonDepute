@@ -23,12 +23,10 @@ interface Texte extends Loi {
   auteurs: string;
   rapporteurs: string;
   commission: string;
-  /** Adresses du texte actuel et du texte d'origine, qui contient l'exposé des motifs. */
+  /** Adresses du texte actuel et du texte d'origine, qui contient l'exposé et les articles. */
   texte: string;
   origine: string;
   expose: string[];
-  /** Lignes du dispositif : « Article 1er », puis ses alinéas. */
-  articles?: string[];
   hemicycle?: Resume;
   prochain: string;
   fin: string;

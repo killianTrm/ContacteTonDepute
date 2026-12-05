@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Sujets } from '../accueil/sujets';
@@ -16,4 +17,9 @@ export class Sujet {
   /** Intertitres du dispositif. */
   protected readonly titre = /^(Article|TITRE|Chapitre|Section) /i;
   protected readonly fiche = computed(() => this.sujets.trouver(this.sujet()));
+  /** Lignes du dispositif écrites par enregistrer.mjs : « Article 1er », puis ses alinéas. */
+  protected readonly articles = httpResource<string[]>(() => {
+    const nom = this.fiche()?.origine.split('/').pop();
+    return nom ? `articles/${nom}.json` : undefined;
+  });
 }
