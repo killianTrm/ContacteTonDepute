@@ -58,3 +58,15 @@
     }
   }
 }
+
+.mentions {
+  position: fixed;
+  bottom: 0.5rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 0.5rem;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}

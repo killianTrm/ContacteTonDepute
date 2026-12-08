@@ -5,6 +5,7 @@ import { Cadre } from './cadre/cadre';
 import { Deputes } from './deputes/deputes';
 import { Contact } from './formulaire/contact';
 import { Formulaire } from './formulaire/formulaire';
+import { Mentions } from './mentions/mentions';
 import { Sujet } from './sujet/sujet';
 import { Tous } from './tous/tous';
 
@@ -38,6 +39,13 @@ export const routes: Routes = [
     component: Cadre,
     data: { titre: 'Tous les sujets' },
     children: [{ path: '', component: Tous }],
+  },
+  {
+    path: 'mentions-legales',
+    title: 'Mentions légales et confidentialité | Contacte ton député',
+    component: Cadre,
+    data: { titre: 'Mentions légales' },
+    children: [{ path: '', component: Mentions }],
   },
   { path: '**', redirectTo: '' },
 ];
