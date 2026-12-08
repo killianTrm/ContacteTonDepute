@@ -13,7 +13,7 @@ const formulaireComplet = ({ queryParams }: ActivatedRouteSnapshot) =>
   inject(Contact).complet() || inject(Router).createUrlTree(['/formulaire'], { queryParams });
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', title: 'Contacte ton député', component: Accueil },
+  { path: '', pathMatch: 'full', title: 'Contacte ton député | Écrire à son député', component: Accueil },
   {
     path: '',
     component: Cadre,
