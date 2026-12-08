@@ -97,9 +97,9 @@ export class Reseau {
       const { x, y, large, haut } = placer(i, this.sujets().length, largeur, hauteur, centre.rayon);
       // Le titre est affiché en entier : sa police diminue s'il est trop long pour la place disponible.
       const surface = (large - 32) * (haut - 24);
-      // Boutons plus compacts : 10px max sur smartphone (< 600px), -20 % au-delà.
-      const echelle = largeur * 2 < 600 ? 0.625 : 0.8;
-      const police = echelle * Math.min(16, Math.sqrt(surface / (0.8 * court(sujet.titre).length)));
+      // Sur smartphone (< 600px) police fixe et titre coupé par « … » en CSS ; -20 % au-delà.
+      const police =
+        largeur * 2 < 600 ? 10 : 0.8 * Math.min(16, Math.sqrt(surface / (0.8 * court(sujet.titre).length)));
       return { sujet, large, police, cibleX: x, cibleY: y, fx: x, fy: y, rayon: 50, phase: 0 };
     });
     const libres = Array.from(
