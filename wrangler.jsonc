@@ -3,6 +3,9 @@
   "name": "contacte-ton-depute",
   "compatibility_date": "2026-12-01",
   "build": { "command": "npm run build" },
+  // Politique no-log (page Mentions légales) : aucun journal des requêtes, même si le tableau de bord l'active.
+  "observability": { "enabled": false, "logs": { "enabled": false } },
+  "logpush": false,
   "assets": {
     "directory": "dist/contacte-ton-depute/browser",
     // Les adresses comme /formulaire sont gérées par Angular.
