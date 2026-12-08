@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Citoyen en marinière assis en tailleur, un verre de rouge et un téléphone en main, entouré d'un tourbillon de textes de loi, constitution, urne, code civil, marteau et carte électorale">
+  <defs>
+    <pattern id="mariniere" patternUnits="userSpaceOnUse" width="20" height="16">
+      <rect width="20" height="16" fill="#FFFFFF"/>
+      <rect y="9" width="20" height="7" fill="#1B2A6B"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="600" fill="#FFFFFF"/>
+
+  <!-- Tourbillon -->
+  <circle cx="300" cy="300" r="125" fill="#EEF2FB"/>
+  <g fill="none" stroke-linecap="round">
+    <circle cx="300" cy="300" r="265" stroke="#000091" stroke-width="3" stroke-dasharray="60 40" opacity=".4"/>
+    <circle cx="300" cy="300" r="250" stroke="#7FA7E8" stroke-width="7" stroke-dasharray="90 60 40 80" transform="rotate(-20 300 300)"/>
+    <circle cx="300" cy="300" r="235" stroke="#000091" stroke-width="14" stroke-dasharray="220 90" opacity=".85" transform="rotate(10 300 300)"/>
+    <circle cx="300" cy="300" r="215" stroke="#E1000F" stroke-width="8" stroke-dasharray="150 120" transform="rotate(70 300 300)"/>
+    <circle cx="300" cy="300" r="200" stroke="#F4A9A8" stroke-width="10" stroke-dasharray="120 160" transform="rotate(140 300 300)"/>
+  </g>
+
+  <!-- Feuilles volantes -->
+  <g fill="#FFFFFF" stroke="#B9C2D6" stroke-width="1.5">
+    <rect x="-16" y="-20" width="32" height="40" transform="translate(530 185) rotate(25)"/>
+    <rect x="-16" y="-20" width="32" height="40" transform="translate(62 175) rotate(-30)"/>
+    <rect x="-16" y="-20" width="32" height="40" transform="translate(560 395) rotate(-12)"/>
+    <rect x="-16" y="-20" width="32" height="40" transform="translate(215 565) rotate(40)"/>
+    <rect x="-16" y="-20" width="32" height="40" transform="translate(395 40) rotate(-20)"/>
+  </g>
+
+  <!-- Constitution (parchemin) -->
+  <g transform="translate(300 78) rotate(-6)">
+    <rect x="-70" y="-38" width="140" height="76" fill="#F3E7C9" stroke="#C9B27C" stroke-width="2"/>
+    <rect x="-78" y="-42" width="12" height="84" rx="6" fill="#E2CF9E"/>
+    <rect x="66" y="-42" width="12" height="84" rx="6" fill="#E2CF9E"/>
+    <text y="-14" text-anchor="middle" font-size="13" font-weight="700" fill="#000091" letter-spacing="1">CONSTITUTION</text>
+    <g fill="#C9B27C"><rect x="-52" y="-2" width="104" height="3"/><rect x="-52" y="8" width="104" height="3"/><rect x="-52" y="18" width="80" height="3"/></g>
+  </g>
+
+  <!-- Urne -->
+  <g transform="translate(445 135) rotate(12)">
+    <rect x="-16" y="-64" width="32" height="24" fill="#F5D9A8" stroke="#C9A26A" transform="rotate(-8)"/>
+    <rect x="-40" y="-30" width="80" height="70" fill="#CFE3F5" stroke="#000091" stroke-width="3"/>
+    <rect x="-46" y="-40" width="92" height="12" fill="#000091"/>
+    <rect x="-20" y="-36" width="40" height="4" fill="#FFFFFF"/>
+    <text y="12" text-anchor="middle" font-size="13" font-weight="700" fill="#000091">URNE</text>
+  </g>
+
+  <!-- Code civil -->
+  <g transform="translate(525 290) rotate(18)">
+    <rect x="-32" y="-45" width="64" height="90" rx="4" fill="#B8000C"/>
+    <rect x="-32" y="-45" width="10" height="90" fill="#8E0009"/>
+    <text x="5" y="-4" text-anchor="middle" font-size="11" font-weight="700" fill="#F3D27A">CODE</text>
+    <text x="5" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="#F3D27A">CIVIL</text>
+  </g>
+
+  <!-- Marteau -->
+  <g transform="translate(455 455) rotate(-30)">
+    <rect x="-5" y="12" width="10" height="62" rx="4" fill="#A0703C"/>
+    <rect x="-30" y="-14" width="60" height="28" rx="5" fill="#8B5A2B"/>
+    <rect x="-22" y="-14" width="6" height="28" fill="#6B4220"/>
+    <rect x="16" y="-14" width="6" height="28" fill="#6B4220"/>
+  </g>
+
+  <!-- Texte de loi -->
+  <g transform="translate(300 522) rotate(4)">
+    <rect x="-52" y="-40" width="104" height="80" fill="#E6E9F0" transform="rotate(-8)"/>
+    <rect x="-52" y="-40" width="104" height="80" fill="#FFFFFF" stroke="#B9C2D6" stroke-width="1.5"/>
+    <text x="-42" y="-22" font-size="11" font-weight="700" fill="#000091">LOI N° 2026</text>
+    <text x="-42" y="-8" font-size="8" fill="#555">Article 1er</text>
+    <g fill="#C8CEDB"><rect x="-42" y="0" width="84" height="3"/><rect x="-42" y="9" width="84" height="3"/><rect x="-42" y="18" width="60" height="3"/></g>
+    <circle cx="32" cy="26" r="10" fill="none" stroke="#E1000F" stroke-width="2.5"/>
+  </g>
+
+  <!-- Carte électorale -->
+  <g transform="translate(148 455) rotate(20)">
+    <rect x="-50" y="-32" width="100" height="64" rx="6" fill="#FFFFFF" stroke="#000091" stroke-width="2"/>
+    <path d="M-44 -32 h29 v10 h-35 v-4 a6 6 0 0 1 6 -6 Z" fill="#000091"/>
+    <rect x="-15" y="-32" width="30" height="10" fill="#FFFFFF"/>
+    <path d="M15 -32 h29 a6 6 0 0 1 6 6 v4 h-35 Z" fill="#E1000F"/>
+    <text y="-6" text-anchor="middle" font-size="8.5" font-weight="700" fill="#000091">CARTE ÉLECTORALE</text>
+    <g fill="#C8CEDB"><rect x="-40" y="4" width="80" height="3"/><rect x="-40" y="13" width="56" height="3"/></g>
+  </g>
+
+  <!-- Journal -->
+  <g transform="translate(80 290) rotate(-15)">
+    <rect x="-42" y="-55" width="84" height="110" fill="#F2F2F2" stroke="#9A9A9A" stroke-width="1.5"/>
+    <text y="-36" text-anchor="middle" font-size="10" font-weight="700" fill="#222">LE QUOTIDIEN</text>
+    <rect x="-34" y="-28" width="68" height="4" fill="#222"/>
+    <rect x="-34" y="-18" width="32" height="30" fill="#C5CBD6"/>
+    <g fill="#B0B0B0"><rect x="4" y="-18" width="30" height="3"/><rect x="4" y="-9" width="30" height="3"/><rect x="4" y="0" width="30" height="3"/><rect x="-34" y="20" width="68" height="3"/><rect x="-34" y="29" width="68" height="3"/><rect x="-34" y="38" width="50" height="3"/></g>
+  </g>
+
+  <!-- Cocarde -->
+  <g transform="translate(155 135)">
+    <path d="M-10 18 L-22 58 L-10 50 L-4 60 Z M10 18 L22 58 L10 50 L4 60 Z" fill="#E1000F"/>
+    <circle r="28" fill="#E1000F"/><circle r="19" fill="#FFFFFF"/><circle r="10" fill="#000091"/>
+  </g>
+
+  <!-- Personnage -->
+  <rect x="288" y="238" width="24" height="32" fill="#F2C7A5"/>
+  <path d="M255 268 Q300 255 345 268 L352 360 L248 360 Z" fill="url(#mariniere)"/>
+  <g fill="none" stroke="url(#mariniere)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M262 280 L232 335 L214 300"/>
+    <path d="M338 280 L368 335 L386 300"/>
+  </g>
+  <path d="M205 380 Q300 335 395 380 Q402 412 300 414 Q198 412 205 380 Z" fill="#2C3E66"/>
+  <path d="M235 395 Q300 370 365 395" fill="none" stroke="#1F2D4D" stroke-width="3"/>
+  <ellipse cx="213" cy="400" rx="16" ry="9" fill="#FFFFFF" stroke="#C9CED8" stroke-width="2"/>
+  <ellipse cx="387" cy="400" rx="16" ry="9" fill="#FFFFFF" stroke="#C9CED8" stroke-width="2"/>
+
+  <circle cx="300" cy="210" r="38" fill="#F2C7A5"/>
+  <path d="M262 205 Q260 168 300 166 Q340 168 338 205 Q330 185 300 184 Q272 185 262 205 Z" fill="#2B2B2B"/>
+  <!-- Casquette gavroche gris foncé -->
+  <path d="M257 196 Q250 158 300 154 Q352 156 345 192 Z" fill="#4A4A4F"/>
+  <path d="M300 156 Q297 176 300 192" fill="none" stroke="#38383C" stroke-width="2"/>
+  <circle cx="300" cy="156" r="3.5" fill="#38383C"/>
+  <path d="M260 192 Q300 183 342 191 Q344 205 300 207 Q256 205 260 192 Z" fill="#38383C"/>
+  <circle cx="287" cy="212" r="3.5" fill="#2B2B2B"/>
+  <circle cx="313" cy="212" r="3.5" fill="#2B2B2B"/>
+  <path d="M290 227 Q300 235 310 227" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Verre de rouge -->
+  <line x1="214" y1="262" x2="214" y2="312" stroke="#8899AA" stroke-width="3"/>
+  <ellipse cx="214" cy="313" rx="12" ry="3" fill="#8899AA"/>
+  <path d="M198 228 Q198 262 214 264 Q230 262 230 228 Z" fill="#FFFFFF" fill-opacity=".7" stroke="#8899AA" stroke-width="2"/>
+  <path d="M200 244 Q202 262 214 263 Q226 262 228 244 Z" fill="#7A0A1E"/>
+  <circle cx="214" cy="298" r="12" fill="#F2C7A5"/>
+
+  <!-- Téléphone -->
+  <rect x="373" y="250" width="26" height="46" rx="5" fill="#1E1E1E"/>
+  <rect x="376" y="255" width="20" height="34" rx="2" fill="#8FD3F4"/>
+  <circle cx="386" cy="298" r="12" fill="#F2C7A5"/>
+</svg>
