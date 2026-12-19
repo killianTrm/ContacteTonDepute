@@ -1,27 +1,39 @@
-<p>Tous les champs sont obligatoires. Ils servent à remplir ton mail et ne sont pas enregistrés.</p>
+<dialog #popin aria-labelledby="question">
+  <h2 id="question">Veux-tu un mail déjà rédigé ?</h2>
+  <p>Sinon, seule l’introduction est écrite : tu rédiges la suite comme tu veux.</p>
+  <button type="button" (click)="choisir(true)">Oui, mail déjà rédigé</button>
+  <button type="button" class="retour" (click)="choisir(false)">Non, je l’écris moi-même</button>
+</dialog>
+
+<p>
+  Tous les champs sont obligatoires. Ils servent à
+  {{ contact.prerempli() ? 'remplir ton mail' : 'trouver tes députés' }} et ne sont pas enregistrés.
+</p>
 
 <!-- autocomplete="off" : le navigateur ne doit pas mémoriser ces informations. -->
 <form autocomplete="off" (submit)="suivant($event)">
-  <label>
-    Prénom
-    <input
-      #p
-      required
-      pattern=".*\S.*"
-      [value]="contact.prenom()"
-      (input)="contact.prenom.set(p.value)"
-    />
-  </label>
-  <label>
-    Nom
-    <input
-      #n
-      required
-      pattern=".*\S.*"
-      [value]="contact.nom()"
-      (input)="contact.nom.set(n.value)"
-    />
-  </label>
+  @if (contact.prerempli()) {
+    <label>
+      Prénom
+      <input
+        #p
+        required
+        pattern=".*\S.*"
+        [value]="contact.prenom()"
+        (input)="contact.prenom.set(p.value)"
+      />
+    </label>
+    <label>
+      Nom
+      <input
+        #n
+        required
+        pattern=".*\S.*"
+        [value]="contact.nom()"
+        (input)="contact.nom.set(n.value)"
+      />
+    </label>
+  }
   <label>
     Code postal
     <input

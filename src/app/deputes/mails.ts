@@ -19,5 +19,18 @@ Je vous prie d’agréer, Madame, Monsieur le Député, mes salutations respectu
 
 ${contact.prenom().trim()} ${contact.nom().trim()}
 ${lieu}`;
+  return mailto(adresse, objet, corps);
+}
+
+/** Lien qui ouvre un mail avec seulement l'introduction : la personne écrit la suite. */
+export function lienMailLibre(adresse: string, sujet: string) {
+  return mailto(
+    adresse,
+    `Texte « ${sujet} »`,
+    `Bonjour,\n\nJe vous écris à propos du texte « ${sujet} ».\n\n`,
+  );
+}
+
+function mailto(adresse: string, objet: string, corps: string) {
   return `mailto:${adresse}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps.replaceAll('\n', '\r\n'))}`;
 }

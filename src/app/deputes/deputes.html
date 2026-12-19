@@ -5,7 +5,12 @@
     Impossible de charger les députés.
     <button type="button" (click)="contact.resultatDeputes.reload()">Réessayer</button>
   } @else {
-    {{ contact.deputes().length }} député(s). Choisis ton avis : ton mail s’ouvre, déjà rempli.
+    {{ contact.deputes().length }} député(s).
+    {{
+      contact.prerempli()
+        ? 'Choisis ton avis : ton mail s’ouvre, déjà rempli.'
+        : 'Choisis ton député : ton mail s’ouvre, à toi de l’écrire.'
+    }}
   }
 </p>
 
@@ -20,18 +25,27 @@
         <span>{{ depute.departementNom }}, circonscription {{ depute.circo }}</span>
         <span>{{ depute.groupe }}</span>
       </div>
-      <a
-        class="bouton"
-        [href]="lienMail(depute.mail, true, sujet(), contact)"
-        [attr.aria-label]="'Soutenir : écrire à ' + depute.prenom + ' ' + depute.nom"
-        >Soutenir</a
-      >
-      <a
-        class="bouton contester"
-        [href]="lienMail(depute.mail, false, sujet(), contact)"
-        [attr.aria-label]="'Contester : écrire à ' + depute.prenom + ' ' + depute.nom"
-        >Contester</a
-      >
+      @if (contact.prerempli()) {
+        <a
+          class="bouton"
+          [href]="lienMail(depute.mail, true, sujet(), contact)"
+          [attr.aria-label]="'Soutenir : écrire à ' + depute.prenom + ' ' + depute.nom"
+          >Soutenir</a
+        >
+        <a
+          class="bouton contester"
+          [href]="lienMail(depute.mail, false, sujet(), contact)"
+          [attr.aria-label]="'Contester : écrire à ' + depute.prenom + ' ' + depute.nom"
+          >Contester</a
+        >
+      } @else {
+        <a
+          class="bouton"
+          [href]="lienMailLibre(depute.mail, sujet())"
+          [attr.aria-label]="'Écrire à ' + depute.prenom + ' ' + depute.nom"
+          >Écrire</a
+        >
+      }
     </li>
   }
 </ul>

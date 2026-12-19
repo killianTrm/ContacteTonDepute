@@ -25,6 +25,8 @@ interface Depute {
 /** Réponses au formulaire : gardées en mémoire seulement, elles disparaissent avec l'onglet. */
 @Injectable({ providedIn: 'root' })
 export class Contact {
+  /** Mail prérempli, ou mail libre avec seulement l'introduction. */
+  readonly prerempli = signal(true);
   readonly prenom = signal('');
   readonly nom = signal('');
   readonly codePostal = signal('');
@@ -83,6 +85,7 @@ export class Contact {
   });
 
   readonly complet = computed(
-    () => !!(this.prenom().trim() && this.nom().trim() && this.commune()),
+    () =>
+      !!this.commune() && (!this.prerempli() || !!(this.prenom().trim() && this.nom().trim())),
   );
 }

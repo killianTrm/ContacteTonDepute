@@ -19,6 +19,11 @@ const depute = (id: string, departementCode: string, circo: number) => ({
   mail: `${id}@assemblee-nationale.fr`,
 });
 
+// jsdom ne sait pas ouvrir un <dialog>.
+const showModal = vi.fn();
+HTMLDialogElement.prototype.showModal = showModal;
+HTMLDialogElement.prototype.close = vi.fn();
+
 describe('Deputes', () => {
   it('exige le formulaire, puis propose un mail pour et un mail contre', async () => {
     TestBed.configureTestingModule({
@@ -47,6 +52,14 @@ describe('Deputes', () => {
     await repondre('ou_en_est_le_texte', { data: [] });
     const formulaire = page.querySelector('form')!;
     expect(formulaire.checkValidity()).toBe(false);
+
+    expect(showModal).toHaveBeenCalledOnce();
+    const [oui, non] = page.querySelectorAll<HTMLButtonElement>('dialog button');
+    non.click();
+    await harness.fixture.whenStable();
+    expect(page.querySelectorAll('input').length).toBe(1);
+    oui.click();
+    await harness.fixture.whenStable();
 
     ['Zoé', 'L’Hôte & fils', '20000'].forEach((valeur, i) => {
       const champ = page.querySelectorAll('input')[i];
@@ -85,6 +98,14 @@ describe('Deputes', () => {
     expect(liens[1].searchParams.get('subject')).toBe('Opposition au texte « Corse »');
     expect(liens[0].searchParams.get('body')).toContain('voter en sa faveur');
     expect(liens[1].searchParams.get('body')).toContain('voter contre');
+    const contact = TestBed.inject(Contact);
+    contact.prerempli.set(false);
+    await harness.fixture.whenStable();
+    const libres = [...page.querySelectorAll<HTMLAnchorElement>('li a')];
+    expect(libres.length).toBe(2);
+    expect(new URL(libres[0].href).searchParams.get('body')).toBe(
+      'Bonjour,\r\n\r\nJe vous écris à propos du texte « Corse ».\r\n\r\n',
+    );
     // Ajaccio est partagée entre deux circonscriptions, Alata non.
     const elus = () =>
       [...page.querySelectorAll('.elu')].map((elu) => [
@@ -95,7 +116,6 @@ describe('Deputes', () => {
       ['Camille a', 'Élu de votre ville'],
       ['Camille b', 'Élu de votre ville'],
     ]);
-    const contact = TestBed.inject(Contact);
     contact.commune.set(contact.communes()[1]);
     await harness.fixture.whenStable();
     expect(elus()).toEqual([['Camille a', 'Élu de votre circonscription']]);

@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { Contact } from '../formulaire/contact';
-import { lienMail } from './mails';
+import { lienMail, lienMailLibre } from './mails';
 
 @Component({
   selector: 'app-deputes',
@@ -12,4 +12,5 @@ export class Deputes {
   readonly sujet = input.required<string>();
   protected readonly contact = inject(Contact);
   protected readonly lienMail = lienMail;
+  protected readonly lienMailLibre = lienMailLibre;
 }

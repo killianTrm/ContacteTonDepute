@@ -1,3 +1,20 @@
+dialog {
+  box-sizing: border-box;
+  max-width: min(32rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+
+  h2 {
+    margin-top: 0;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+}
+
 form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
